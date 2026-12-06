@@ -11,7 +11,8 @@ const SKY := Color("#9bd2ff")
 const BARRIER := 6
 const BARRIER_WORDS := ["The guardian", "can", "block the foxes."]
 const BARRIER_VOICE := preload("res://audio/licao_can/barreira.wav")
-const BARRIER_X := -7.25
+const BARRIER_X := 0.25
+const BARRIER_STOP_X := BARRIER_X+1.125
 const BARRIER_DURATION := 4.0
 const BARRIER_RECHARGE := 12.0
 const GUARD_POST := Vector3(-6.7, 0.18, 0)
@@ -158,7 +159,7 @@ func build_hud() -> void:
 		b.pivot_offset = Vector2(76,178)
 		b.mouse_entered.connect(lift_card.bind(b,true))
 		b.mouse_exited.connect(lift_card.bind(b,false))
-		b.tooltip_text = "Detém as raposas diante do cristal por até quatro segundos." if is_barrier else CARDS[i][3]
+		b.tooltip_text = "Detém as raposas no meio da ponte por até quatro segundos." if is_barrier else CARDS[i][3]
 		deck.append(b)
 	refresh()
 
@@ -271,9 +272,9 @@ func close_lesson() -> void:
 func can_cast_barrier() -> bool:
 	return playing and is_instance_valid(hero) and barrier_cooldown <= 0.0
 
-func reset_barrier() -> void:
+func reset_barrier(dissolve := false) -> void:
 	barrier_time = 0.0
-	arena.set_barrier(BARRIER_X,false)
+	arena.set_barrier(BARRIER_X,false,dissolve)
 
 func close_composer() -> void:
 	if is_instance_valid(composer):
@@ -375,13 +376,12 @@ func submit_barrier_phrase() -> void:
 		return
 	close_composer()
 	if practicing:
-		practice_feedback.text = "Frase correta! No duelo, ela ergue a barreira diante do cristal."
+		practice_feedback.text = "Frase correta! No duelo, ela ergue a barreira no meio da ponte."
 		tone(660)
 		return
 	barrier_time = BARRIER_DURATION
 	barrier_cooldown = BARRIER_RECHARGE
 	arena.set_barrier(BARRIER_X,true)
-	arena.burst(Vector3(BARRIER_X,0.18,0),SKY)
 	banner.text = "The guardian can block the foxes.   •   Barreira de Tinta ativa."
 	tone(660)
 	refresh()
@@ -411,7 +411,7 @@ func resolve_card(i: int) -> void:
 			hero.scale = Vector3.ONE*0.1
 			create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(hero,"scale",Vector3.ONE,0.45)
 			arena.burst(hero.position,Stage.JADE)
-			banner.text = "O Guardião está na ponte. Erga a Barreira de Tinta quando as raposas se aproximarem do cristal."
+			banner.text = "O Guardião está na ponte. Erga a Barreira de Tinta antes de as raposas cruzarem o meio da ponte."
 		1,2,3:
 			stance = i
 		4:
@@ -458,7 +458,7 @@ func _physics_process(delta: float) -> void:
 	if barrier_time > 0.0:
 		barrier_time -= dt
 		if barrier_time <= 0.0:
-			reset_barrier()
+			reset_barrier(true)
 			banner.text = "A Barreira de Tinta se desfez."
 	spawn_time -= dt
 	if spawned<LIMITS[wave] and spawn_time<=0:
@@ -468,8 +468,12 @@ func _physics_process(delta: float) -> void:
 	for f in foes.duplicate():
 		var fox := f as Node3D
 		var next_x := fox.position.x-fox_speed*dt
-		if protected_time > 0.0 and fox.position.x >= BARRIER_X:
-			next_x = maxf(BARRIER_X-fox_speed*(dt-protected_time),next_x)
+		if protected_time > 0.0 and fox.position.x >= BARRIER_STOP_X:
+			var stop := BARRIER_STOP_X-fox_speed*(dt-protected_time)
+			if next_x < stop:
+				if fox.position.x > BARRIER_STOP_X:
+					arena.barrier_impact(fox.position.z)
+				next_x = stop
 		fox.position.x = next_x
 		var body := fox.get_node("Body") as Node3D
 		body.position.y = absf(sin(anim*10+fox.position.x))*0.12

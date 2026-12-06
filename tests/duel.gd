@@ -76,15 +76,20 @@ func check_battle_barrier() -> void:
 	game.spawn_fox()
 	game.spawn_fox()
 	game.spawn_time = 99.0
-	game.foes[0].position = Vector3(-7.0,0.18,0)
-	game.foes[1].position = Vector3(-7.0,0.18,1.65)
+	game.stance = 1
+	check(game.arena.barrier.position == game.arena.ground(Vector3(game.BARRIER_X,0,0))
+		and absf(game.BARRIER_X) < 1.0, "a base da barreira coincide com o meio da ponte")
+	game.foes[0].position = Vector3(game.BARRIER_STOP_X+0.25,0.18,0)
+	game.foes[1].position = Vector3(game.BARRIER_STOP_X+0.25,0.18,1.65)
 	game._physics_process(0.5)
-	check(is_equal_approx(game.foes[0].position.x,game.BARRIER_X) and is_equal_approx(game.foes[1].position.x,game.BARRIER_X), "a barreira segura as raposas no centro e na lateral")
+	check(is_equal_approx(game.foes[0].position.x,game.BARRIER_STOP_X) and is_equal_approx(game.foes[1].position.x,game.BARRIER_STOP_X), "a barreira segura as raposas no centro e na lateral")
 	check(game.integrity == 6, "a barreira impede dano nesse intervalo")
+	check(game.arena.barrier.impacts.size() == 2 and not is_equal_approx(game.arena.barrier.impacts[0].x,game.arena.barrier.impacts[1].x), "cada colisão ilumina sua própria faixa")
 	game._physics_process(3.5)
-	check(not game.arena.barrier.visible and is_equal_approx(game.foes[0].position.x,game.BARRIER_X), "a barreira desaparece quando completa quatro segundos")
+	check(game.arena.barrier.impacts.size() == 2, "raposas paradas não repetem o impacto a cada quadro")
+	check(not game.arena.barrier.active and is_equal_approx(game.foes[0].position.x,game.BARRIER_STOP_X), "a barreira conclui o bloqueio aos quatro segundos")
 	game._physics_process(0.1)
-	check(game.foes[0].position.x < game.BARRIER_X, "as raposas retomam o avanço ao fim da barreira")
+	check(game.foes[0].position.x < game.BARRIER_STOP_X, "as raposas retomam o avanço ao fim da barreira")
 	check(game.deck[game.BARRIER].disabled, "a recarga continua após a barreira sumir")
 	for fox in game.foes:
 		fox.position.x = 8.5
