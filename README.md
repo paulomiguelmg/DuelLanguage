@@ -12,4 +12,4 @@ Proteja o cristal durante três ondas. Cada raposa que chega tira dois pontos de
 
 ## Treino e Barreira de Tinta
 
-No menu, escolha **Treino** para ouvir a frase **The guardian can block the foxes.** e praticar sua montagem. Volte ao menu para iniciar o duelo. Depois de invocar o Guardião, use **Barreira de Tinta** quando as raposas se aproximarem do cristal. A frase ergue uma barreira por quatro segundos e inicia a recarga de doze segundos.
+No menu, escolha **Treino** para ouvir a frase **The guardian can block the foxes.** e praticar sua montagem. Volte ao menu para iniciar o duelo. Depois de invocar o Guardião, use **Barreira de Tinta**, a última carta azul à direita da mão, quando as raposas se aproximarem do cristal. A frase ergue uma barreira por quatro segundos e inicia a recarga de doze segundos.

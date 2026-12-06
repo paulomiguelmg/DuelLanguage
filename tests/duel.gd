@@ -67,12 +67,12 @@ func check_training() -> void:
 	check(game.sheet.visible and game.lesson_panel == null, "Treino volta ao menu da Ponte")
 
 func check_battle_barrier() -> void:
-	check(game.lesson_panel == null and game.barrier_button.disabled == false, "Invocação começa o combate sem aula")
-	game.barrier_button.pressed.emit()
+	check(game.lesson_panel == null and game.deck[game.BARRIER].disabled == false, "Invocação começa o combate sem aula")
+	game.deck[game.BARRIER].pressed.emit()
 	check(game.card == game.BARRIER, "a carta abre depois da invocação")
 	make_barrier_phrase()
 	check(game.arena.barrier.visible and game.barrier_time == 4.0, "frase correta ergue uma barreira visível de quatro segundos")
-	check(game.barrier_button.disabled and game.barrier_cooldown == 12.0, "a carta entra em recarga de doze segundos")
+	check(game.deck[game.BARRIER].disabled and game.barrier_cooldown == 12.0, "a carta entra em recarga de doze segundos")
 	game.spawn_fox()
 	game.spawn_fox()
 	game.spawn_time = 99.0
@@ -85,11 +85,11 @@ func check_battle_barrier() -> void:
 	check(not game.arena.barrier.visible and is_equal_approx(game.foes[0].position.x,game.BARRIER_X), "a barreira desaparece quando completa quatro segundos")
 	game._physics_process(0.1)
 	check(game.foes[0].position.x < game.BARRIER_X, "as raposas retomam o avanço ao fim da barreira")
-	check(game.barrier_button.disabled, "a recarga continua após a barreira sumir")
+	check(game.deck[game.BARRIER].disabled, "a recarga continua após a barreira sumir")
 	for fox in game.foes:
 		fox.position.x = 8.5
 	game._physics_process(game.barrier_cooldown)
-	check(not game.barrier_button.disabled, "a carta fica disponível ao completar doze segundos")
+	check(not game.deck[game.BARRIER].disabled, "a carta fica disponível ao completar doze segundos")
 	game.start()
 	check(not game.arena.barrier.visible and game.barrier_cooldown == 0.0 and game.foes.is_empty(), "reiniciar limpa a barreira e a recarga")
 
@@ -102,6 +102,13 @@ func run() -> void:
 	check_training()
 	press_named(game.sheet,"Iniciar duelo")
 	check(game.integrity == 6 and game.wave == 0,"estado inicial")
+	var barrier_card: Button = game.deck[game.BARRIER]
+	var previous_card: Button = game.deck[game.BARRIER-1]
+	check(game.deck.size() == 7 and barrier_card.position.y == previous_card.position.y
+		and barrier_card.position.x > previous_card.position.x and barrier_card.visible,
+		"Barreira de Tinta aparece na mesma mão das outras seis cartas")
+	check(barrier_card.disabled and barrier_card.get_node("Caption").text == "Invoque primeiro",
+		"a carta indica como ficar disponível")
 	game.select_card(0)
 	game.choose("Mend")
 	check(not game.verb_ok and game.hero == null,"palavra incorreta permite nova tentativa")

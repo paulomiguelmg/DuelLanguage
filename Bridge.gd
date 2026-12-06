@@ -36,7 +36,6 @@ var wave_label: Label
 var sheet: Panel
 var composer: Panel
 var tempo: Button
-var barrier_button: Button
 var lesson_panel: Panel
 var lesson_voice := AudioStreamPlayer.new()
 var practice_feedback: Label
@@ -139,15 +138,19 @@ func build_hud() -> void:
 	var hint := panel(hud,173,485,934,31)
 	banner = label(hint,"",10,0,914,31,15,PAPER)
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for i in range(CARDS.size()):
-		var b := button(hud,"",149+i*166,529,152,179,select_card.bind(i))
-		var border := style(Color("#241c22"),GOLD.darkened(0.25))
+	for i in range(CARDS.size()+1):
+		var is_barrier := i == BARRIER
+		var b := button(hud,"",66+i*166,529,152,179,select_card.bind(i))
+		var accent := SKY if is_barrier else GOLD
+		var background := Color("#183450") if is_barrier else Color("#241c22")
+		var border := style(background,accent.darkened(0.25))
 		border.set_border_width_all(3)
 		b.add_theme_stylebox_override("normal",border)
 		b.add_theme_stylebox_override("disabled",border)
-		var pic := picture(b,i,6,6,140,121)
+		var pic := picture(b,3 if is_barrier else i,6,6,140,121)
 		pic.name = "Illustration"
-		var title := label(b,str(CARDS[i][0]),2,127,148,26,18,GOLD)
+		var name_text := "Barreira de Tinta" if is_barrier else str(CARDS[i][0])
+		var title := label(b,name_text,2,127,148,26,18,accent)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var caption := label(b,"",2,151,148,19,13,PAPER)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -155,12 +158,8 @@ func build_hud() -> void:
 		b.pivot_offset = Vector2(76,178)
 		b.mouse_entered.connect(lift_card.bind(b,true))
 		b.mouse_exited.connect(lift_card.bind(b,false))
-		b.tooltip_text = CARDS[i][3]
+		b.tooltip_text = "Detém as raposas diante do cristal por até quatro segundos." if is_barrier else CARDS[i][3]
 		deck.append(b)
-	barrier_button = button(hud,"Barreira de Tinta\nAfirmação · Can",1028,92,233,60,select_card.bind(BARRIER))
-	barrier_button.add_theme_stylebox_override("normal",style(Color("#234f82"),SKY))
-	barrier_button.add_theme_color_override("font_color",SKY)
-	barrier_button.tooltip_text = "Detém as raposas diante do cristal por até quatro segundos."
 	refresh()
 
 func lift_card(b: Button, raised: bool) -> void:
@@ -180,11 +179,16 @@ func toggle_tempo() -> void:
 func refresh() -> void:
 	wave_label.text = "ONDA   %d / 3" % (wave+1)
 	health.text = "CRISTAL   %d / 6" % integrity
-	barrier_button.disabled = not can_cast_barrier()
-	barrier_button.text = "Barreira de Tinta\nAfirmação · Can"
-	if barrier_cooldown > 0.0:
-		barrier_button.text = "Barreira de Tinta\nRecarga %ds" % ceili(barrier_cooldown)
-	for i in range(deck.size()):
+	var barrier_card := deck[BARRIER]
+	barrier_card.disabled = not can_cast_barrier()
+	var barrier_caption := "Afirmação · Can"
+	if playing and not is_instance_valid(hero):
+		barrier_caption = "Invoque primeiro"
+	elif barrier_cooldown > 0.0:
+		barrier_caption = "Recarga %ds" % ceili(barrier_cooldown)
+	barrier_card.get_node("Caption").text = barrier_caption
+	barrier_card.get_node("Illustration").modulate = Color("#6b8cb2") if barrier_card.disabled else SKY
+	for i in range(CARDS.size()):
 		var locked: bool = i == 5 and not unlocked
 		var extra := str(CARDS[i][1])
 		if locked:
