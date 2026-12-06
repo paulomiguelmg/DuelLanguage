@@ -73,6 +73,11 @@ func check_battle_barrier() -> void:
 	make_barrier_phrase()
 	check(game.arena.barrier.visible and game.barrier_time == 4.0, "frase correta ergue uma barreira visível de quatro segundos")
 	check(game.deck[game.BARRIER].disabled and game.barrier_cooldown == 12.0, "a carta entra em recarga de doze segundos")
+	game.select_card(1)
+	check(game.composer.get_global_rect().end.y < game.arena.barrier.position.y-100, "outra carta deixa a barreira à vista")
+	game.choose("Guard")
+	game.choose("the crystal")
+	check(game.arena.barrier.active and game.deck[game.BARRIER].get_node("Caption").text == "Ativa · 4s", "ordem de proteção preserva a barreira e indica a duração")
 	game.spawn_fox()
 	game.spawn_fox()
 	game.spawn_time = 99.0

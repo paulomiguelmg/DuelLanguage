@@ -185,6 +185,8 @@ func refresh() -> void:
 	var barrier_caption := "Afirmação · Can"
 	if playing and not is_instance_valid(hero):
 		barrier_caption = "Invoque primeiro"
+	elif barrier_time > 0.0:
+		barrier_caption = "Ativa · %ds" % ceili(barrier_time)
 	elif barrier_cooldown > 0.0:
 		barrier_caption = "Recarga %ds" % ceili(barrier_cooldown)
 	barrier_card.get_node("Caption").text = barrier_caption
@@ -304,7 +306,7 @@ func draw_composer() -> void:
 	if is_instance_valid(composer):
 		composer.hide()
 		composer.queue_free()
-	composer = panel(hud,279,319,722,159)
+	composer = panel(hud,279,62,722,159)
 	var line := "Escolha o verbo" if not verb_ok else str(CARDS[card][1])+"  ______"
 	label(composer,line,20,10,555,38,24,PAPER)
 	label(composer,str(CARDS[card][3]),20,51,668,30,17,MUTED)
