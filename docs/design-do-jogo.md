@@ -40,16 +40,18 @@ A [cena de teste](../prototipos/reconhecimento/project.godot) demonstra a liçã
 
 A cena usa uma representação simplificada da arena e testa uma onda por tentativa. A cena registra o teste da ideia antes da integração com o duelo original. O fluxo passou em verificação automatizada no Godot. A interação por toque e a qualidade da narração ainda precisam de teste com jogadores.
 
-## Proposta para teste — uma escolha difícil na segunda onda
+## Versão para teste — uma escolha difícil na segunda onda
 
 Na versão `fbff57d`, a Barreira dura quatro segundos, o Guardião pode perseguir alvos automaticamente e a vitória libera Repulsão. O teste do duelo já demonstra uma vitória com Invocação e Perseguição. Isso torna a abertura acessível, mas deixa uma pergunta de design: em que situação vale trocar de ordem? Além disso, repetir os mesmos três blocos na mesma carta permite memorizar uma sequência. A revanche é a oportunidade de verificar se o jogador entendeu a frase.
 
-### Primeira experiência proposta
+A versão de teste inclui as três etapas abaixo. Na segunda onda, o aviso permanece no portal por 4,5 segundos depois da entrada da batedora. Os três reforços começam a entrar ao fim desse intervalo, separados por 0,55 segundo. A Barreira mantém seus quatro segundos de duração. No Treino, o botão Repetir reinicia a simulação com duas raposas. A vitória libera o estudo e o uso de Repulsão no mesmo perfil.
+
+### Experiência para testar
 
 1. **Treino opcional.** Depois de ouvir e montar *The guardian can block the foxes*, solte duas raposas de treino. Deixe o jogador ver uma delas parar e experimentar a carta novamente, sem dano ao cristal. Ele aprende tanto o inglês quanto o alcance do poder.
 2. **Segunda onda.** Uma raposa isolada cruza o meio da ponte. Atrás dela, o portal anuncia um grupo por meio de silhuetas visíveis antes da chegada. Perseguir a primeira ameaça, recuar para o cristal ou erguer a muralha diante do grupo são decisões com consequências diferentes. Ajuste o intervalo de entrada até que pelo menos duas estratégias sejam viáveis. Preserve a primeira onda como referência para comparar a dificuldade.
 3. **Erro durante o combate.** Mantenha os blocos selecionados e permita retirar só o trecho errado. Reserve a explicação e a narração para o Treino. Confira no celular se ainda dá para ver o grupo se aproximando enquanto a mão monta a frase.
-4. **Revanche.** Use o desbloqueio de Repulsão para experimentar uma segunda aplicação de *can*: *The guardian can repel the foxes.* Bloquear segura o grupo no lugar, repelir devolve distância quando ele já atravessou a muralha. O Treino apresenta o verbo novo. Na revanche, retire a frase-modelo e observe qual poder o jogador escolhe. A forma proposta para Repulsão modifica a ordem atual *Repel the foxes* e merece um teste próprio após o teste da onda.
+4. **Revanche.** Use o desbloqueio de Repulsão para experimentar uma segunda aplicação de *can*: *The guardian can repel the foxes.* Bloquear segura o grupo no lugar, repelir devolve distância quando ele já atravessou a muralha. O Treino apresenta o verbo novo. Na revanche, retire a frase-modelo e observe qual poder o jogador escolhe. A forma proposta para Repulsão modifica a ordem atual *Repel the foxes* e pode ser testada após a vitória.
 
 ### Progressão depois da primeira experiência
 

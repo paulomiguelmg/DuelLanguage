@@ -60,9 +60,13 @@ func check_training() -> void:
 	press_named(game.composer,"can")
 	press_named(game.composer,"block the foxes.")
 	press_named(game.composer,"Erguer barreira")
-	check(game.lesson_panel.visible and game.practice_feedback.text.contains("Frase correta"), "Treino confirma a frase e retorna à lição")
-	game._physics_process(20.0)
-	check(game.foes.is_empty() and game.barrier_time == 0.0, "Treino não inicia uma onda nem altera o combate")
+	check(game.drill_foxes.size()==2 and not game.playing,"duas raposas no treino")
+	press_named(game.drill_controls,"Erguer barreira")
+	game._physics_process(2.5)
+	check(game.arena.barrier.active and game.integrity==6,"treino bloqueia sem dano ao cristal")
+	press_named(game.drill_controls,"Repetir")
+	check(game.drill_foxes.size()==2 and game.barrier_time==0,"repetição limpa o poder")
+	press_named(game.drill_controls,"Voltar ao treino")
 	press_named(game.lesson_panel,"Voltar")
 	check(game.sheet.visible and game.lesson_panel == null, "Treino volta ao menu da Ponte")
 
@@ -146,13 +150,21 @@ func run() -> void:
 	await simulate()
 	check(not game.playing and game.integrity > 0 and game.wave == 2,"perseguição vence as três ondas")
 	check(game.unlocked,"vitória concede Repulsão")
+
+	press_named(game.sheet,"Treino")
+	press_named(game.lesson_panel,"Estudar Repulsão")
+	press_named(game.lesson_panel,"▶  The guardian can repel the foxes.")
+	press_named(game.lesson_panel,"Voltar")
 	press_named(game.sheet,"Jogar revanche")
 	game.bridge_wave = 1
 	cast_card(0)
 	check(game.lesson_panel == null, "a revanche entra direto no duelo")
 	game.spawn_fox()
 	game.foes[0].position.x = 2
-	cast_card(5)
+	game.deck[5].pressed.emit()
+	for word in game.REPEL_WORDS:
+		press_named(game.composer,word)
+	press_named(game.composer,"Repelir")
 	check(game.foes[0].position.x > 4 and game.deck[5].disabled,"repulsão afasta e entra em recarga")
 	game.integrity = 2
 	cast_card(4)
@@ -166,6 +178,17 @@ func run() -> void:
 	game.save_path = test_save
 	root.add_child(game)
 	check(game.unlocked,"coleção restaurada do perfil")
+	game.start()
+	cast_card(0)
+	game.wave = 1
+	game.spawn_time = 0
+	game._physics_process(0.01)
+	check(game.spawned == 1 and game.incoming.visible,"portal anuncia o grupo após a batedora")
+	game._physics_process(4.51)
+	check(game.spawned == 2 and not game.incoming.visible,"primeiro reforço encerra o aviso")
+	game._physics_process(0.56)
+	game._physics_process(0.56)
+	check(game.spawned == 4,"três reforços entram juntos na segunda onda")
 	game.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_save))
 	await process_frame

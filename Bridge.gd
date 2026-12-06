@@ -17,6 +17,12 @@ const BARRIER_DURATION := 4.0
 const BARRIER_RECHARGE := 12.0
 const GUARD_POST := Vector3(-6.7, 0.18, 0)
 const GUARDIAN_SPEED := 4.9
+const REPEL := 5
+const REPEL_WORDS := ["The guardian", "can", "repel the foxes."]
+var lesson_card := BARRIER
+var drill_controls: Panel
+var drill_foxes: Array[Node3D] = []
+var incoming := Node2D.new()
 var save_path := "user://duel.cfg"
 # name, English verb, English target, local effect
 const CARDS := [
@@ -66,6 +72,20 @@ var tones := {}
 
 func _ready() -> void:
 	add_child(arena)
+	arena.add_child(incoming)
+	incoming.position = arena.ground(Vector3(8.2,0,-1.5))
+	incoming.z_index = 35
+	for i in range(3):
+		var silhouette := Sprite2D.new()
+		silhouette.texture = Stage.ACTORS
+		silhouette.hframes = 3
+		silhouette.vframes = 2
+		silhouette.frame = 3
+		silhouette.scale = Vector2.ONE*0.12
+		silhouette.position = Vector2(i*25-22,-36-i%2*7)
+		silhouette.modulate = Color("#b997e7b8")
+		incoming.add_child(silhouette)
+	incoming.hide()
 	add_child(sound)
 	add_child(lesson_voice)
 	var layer := CanvasLayer.new()
@@ -216,6 +236,7 @@ func intro() -> void:
 	show_sheet("A Ponte de Tinta","As raposas do Escriba atravessam o rio. Invoque o Guardião e forme ordens em inglês para proteger o último cristal da Deusa das Palavras.","Iniciar duelo",start)
 
 func start() -> void:
+	incoming.hide()
 	if is_instance_valid(sheet):
 		sheet.hide()
 		sheet.queue_free()
@@ -243,27 +264,34 @@ func start() -> void:
 	banner.text = "Invoque o Guardião para começar. Escolha a carta Invocação."
 	refresh()
 
-func show_can_lesson() -> void:
+func show_can_lesson(chosen := BARRIER) -> void:
 	if playing or lesson_panel != null:
 		return
+	lesson_card = chosen
 	sheet.hide()
 	lesson_panel = panel(hud,263,115,754,353)
-	label(lesson_panel,"TREINO  /  BARREIRA DE TINTA",24,16,680,32,22,SKY)
-	button(lesson_panel,"▶  The guardian can block the foxes.",24,65,706,48,play_lesson_audio)
-	label(lesson_panel,"O Guardião consegue bloquear as raposas.",24,119,706,29,17,PAPER)
-	var rule := label(lesson_panel,"Para falar de uma capacidade, use sujeito + can + verbo na forma base. Aqui, use block.",24,166,706,56,18,PAPER)
+	label(lesson_panel,"TREINO  /  REPULSÃO" if chosen == REPEL else "TREINO  /  BARREIRA DE TINTA",24,16,680,32,22,SKY)
+	button(lesson_panel,"▶  The guardian can repel the foxes." if chosen == REPEL else "▶  The guardian can block the foxes.",24,65,706,48,play_lesson_audio)
+	label(lesson_panel,"O Guardião consegue repelir as raposas." if chosen == REPEL else "O Guardião consegue bloquear as raposas.",24,119,706,29,17,PAPER)
+	var rule := label(lesson_panel,"Para falar de uma capacidade, use sujeito + can + verbo na forma base. Aqui, use %s." % ("repel" if chosen == REPEL else "block"),24,166,706,56,18,PAPER)
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	practice_feedback = label(lesson_panel,"Monte a frase da carta antes de levá-la ao duelo.",24,236,706,38,17,SKY)
+	if unlocked:
+		button(lesson_panel,"Estudar Barreira" if chosen == REPEL else "Estudar Repulsão",211,286,247,45,func():
+			close_lesson()
+			show_can_lesson(BARRIER if chosen == REPEL else REPEL)
+		)
 	button(lesson_panel,"Voltar",24,286,168,45,close_lesson)
-	button(lesson_panel,"Praticar a carta",484,286,246,45,open_barrier_composer)
+	button(lesson_panel,"Praticar a carta",484,286,246,45,open_barrier_composer.bind(chosen))
 
 func play_lesson_audio() -> void:
-	lesson_voice.stream = BARRIER_VOICE
+	lesson_voice.stream = preload("res://audio/licao_can/repulsao.wav") if lesson_card == REPEL else BARRIER_VOICE
 	lesson_voice.play()
 
 func close_lesson() -> void:
 	if lesson_panel == null:
 		return
+	end_drill()
 	lesson_panel.hide()
 	lesson_panel.queue_free()
 	lesson_panel = null
@@ -303,6 +331,9 @@ func select_card(i: int) -> void:
 		return
 	if deck[i].disabled:
 		return
+	if i == REPEL:
+		open_barrier_composer(REPEL)
+		return
 	close_composer()
 	card = i
 	verb_ok = false
@@ -330,13 +361,13 @@ func draw_composer() -> void:
 	for i in range(options.size()):
 		button(composer,options[i],20+i*230,98,217,48,choose.bind(options[i]))
 
-func open_barrier_composer() -> void:
+func open_barrier_composer(chosen := BARRIER) -> void:
 	close_composer()
 	if lesson_panel != null:
 		lesson_voice.stop()
 		lesson_panel.hide()
-	card = BARRIER
-	phrase_choices.assign(BARRIER_WORDS)
+	card = chosen
+	phrase_choices.assign(REPEL_WORDS if card == REPEL else BARRIER_WORDS)
 	phrase_choices.shuffle()
 	if phrase_choices == BARRIER_WORDS:
 		phrase_choices.reverse()
@@ -346,10 +377,10 @@ func draw_barrier_composer(feedback := "") -> void:
 	if is_instance_valid(composer):
 		composer.hide()
 		composer.queue_free()
-	composer = panel(hud,279,246,722,232)
-	label(composer,"BARREIRA DE TINTA  /  AFIRMAÇÃO",20,8,560,32,17,SKY)
+	composer = panel(hud,279,246 if lesson_panel != null else 8,722,232)
+	label(composer,"REPULSÃO  /  AFIRMAÇÃO" if card == REPEL else "BARREIRA DE TINTA  /  AFIRMAÇÃO",20,8,560,32,17,SKY)
 	button(composer,"Fechar",609,9,95,38,close_composer)
-	label(composer,"Diga que o Guardião consegue bloquear as raposas.",20,41,682,25,17,PAPER)
+	label(composer,"Diga que o Guardião consegue repelir as raposas." if card == REPEL else "Diga que o Guardião consegue bloquear as raposas.",20,41,682,25,17,PAPER)
 	for i in range(BARRIER_WORDS.size()):
 		var slot := button(composer,"",20+i*230,72,217,43,remove_phrase_block.bind(i))
 		if i < phrase_blocks.size():
@@ -362,7 +393,7 @@ func draw_barrier_composer(feedback := "") -> void:
 		var option := button(composer,word,20+i*230,123,217,46,add_phrase_block.bind(word))
 		option.disabled = word in phrase_blocks
 	label(composer,feedback,20,176,496,49,15,SKY).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var send := button(composer,"Erguer barreira",523,178,177,43,submit_barrier_phrase)
+	var send := button(composer,"Repelir" if card == REPEL else "Erguer barreira",523,178,177,43,submit_barrier_phrase)
 	send.disabled = phrase_blocks.size() != BARRIER_WORDS.size()
 
 func add_phrase_block(word: String) -> void:
@@ -374,18 +405,23 @@ func remove_phrase_block(index: int) -> void:
 	draw_barrier_composer()
 
 func submit_barrier_phrase() -> void:
-	if card != BARRIER or phrase_blocks.size() != BARRIER_WORDS.size():
+	if card not in [BARRIER, REPEL] or phrase_blocks.size() != BARRIER_WORDS.size():
 		return
 	var practicing := lesson_panel != null
-	if not practicing and not can_cast_barrier():
+	if not practicing and deck[card].disabled:
 		return
-	if phrase_blocks != BARRIER_WORDS:
-		draw_barrier_composer("Comece com The guardian, coloque can e termine com a ação.")
+	var chosen := card
+	var expected := REPEL_WORDS if chosen == REPEL else BARRIER_WORDS
+	if phrase_blocks != expected:
+		draw_barrier_composer("Comece com The guardian, coloque can e termine com a ação." if practicing else "Reordene os blocos.")
 		return
 	close_composer()
 	if practicing:
-		practice_feedback.text = "Frase correta! No duelo, ela ergue a barreira no meio da ponte."
-		tone(660)
+		start_drill(chosen)
+		return
+	if chosen == REPEL:
+		resolve_card(REPEL)
+		banner.text = "The guardian can repel the foxes."
 		return
 	barrier_time = BARRIER_DURATION
 	barrier_cooldown = BARRIER_RECHARGE
@@ -393,6 +429,41 @@ func submit_barrier_phrase() -> void:
 	banner.text = "The guardian can block the foxes.   •   Barreira de Tinta ativa."
 	tone(660)
 	refresh()
+
+func start_drill(chosen: int) -> void:
+	end_drill()
+	lesson_panel.hide()
+	drill_controls = panel(hud,240,74,800,64)
+	var cast := button(drill_controls,"Repelir" if chosen == REPEL else "Erguer barreira",12,8,220,48,func():
+		if chosen == BARRIER:
+			barrier_time = BARRIER_DURATION
+			arena.set_barrier(BARRIER_X,true)
+		else:
+			for fox in drill_foxes:
+				fox.position.x += 2.6
+				arena.burst(fox.position,Stage.GOLD)
+	)
+	cast.pressed.connect(func(): cast.disabled = true)
+	button(drill_controls,"Repetir",259,8,220,48,start_drill.bind(chosen))
+	button(drill_controls,"Voltar ao treino",507,8,267,48,end_drill)
+	for i in range(2):
+		var fox := arena.creature(true)
+		fox.position = Vector3(4.3+i*1.3,0.18,i*1.25)
+		drill_foxes.append(fox)
+	banner.text = "Treino livre. Escolha quando ativar o poder."
+
+func end_drill() -> void:
+	if drill_controls == null:
+		return
+	drill_controls.hide()
+	drill_controls.queue_free()
+	drill_controls = null
+	for fox in drill_foxes:
+		fox.queue_free()
+	drill_foxes.clear()
+	reset_barrier()
+	lesson_panel.show()
+	banner.text = ""
 
 func choose(word: String) -> void:
 	if card<0 or card==BARRIER or not playing:
@@ -436,7 +507,7 @@ func resolve_card(i: int) -> void:
 func spawn_fox() -> void:
 	var f := arena.creature(true)
 	var lane := 0.0 if wave==bridge_wave else (1.65 if spawned%2==0 else -1.65)
-	f.position = Vector3(8.5,0.18,lane)
+	f.position = Vector3(3.5 if wave == 1 and spawned == 0 else 8.5,0.18,lane)
 	f.set_meta("hp",2)
 	foes.append(f)
 	spawned += 1
@@ -454,7 +525,30 @@ func nearest(pos: Vector3, radius: float) -> Node3D:
 			target = f
 	return target
 
+func advance_fox(fox: Node3D, fox_speed: float, dt: float, protected_time: float) -> void:
+	var next_x := fox.position.x-fox_speed*dt
+	if protected_time > 0.0:
+		var surface_x := barrier_stop_for_lane(fox.position.z)
+		var stop := surface_x-fox_speed*(dt-protected_time)
+		if (fox.position.x >= surface_x or is_equal_approx(fox.position.x,surface_x)) and next_x < stop:
+			if fox.position.x > surface_x and not is_equal_approx(fox.position.x,surface_x):
+				arena.barrier_impact(fox.position.z)
+			next_x = stop
+	fox.position.x = next_x
+
 func _physics_process(delta: float) -> void:
+	if drill_controls != null:
+		var protected := minf(delta,barrier_time)
+		barrier_time -= protected
+		if protected > 0 and barrier_time <= 0:
+			reset_barrier(true)
+		for i in range(drill_foxes.size()-1,-1,-1):
+			var fox := drill_foxes[i]
+			advance_fox(fox,1.5,delta,protected)
+			if fox.position.x < -8:
+				drill_foxes.remove_at(i)
+				fox.queue_free()
+		return
 	if not playing or not is_instance_valid(hero):
 		return
 	var dt := delta*(0.18 if card>=0 and slow else 1.0)
@@ -472,18 +566,15 @@ func _physics_process(delta: float) -> void:
 	if spawned<LIMITS[wave] and spawn_time<=0:
 		spawn_fox()
 		spawn_time = 2.5-wave*0.32
+		if wave == 1:
+			incoming.visible = spawned == 1
+			spawn_time = 4.5 if spawned == 1 else 0.55
+			if incoming.visible:
+				banner.text = "Uma batedora na ponte. Três raposas se agrupam no portal."
 	var fox_speed := 1.2+wave*0.17
 	for f in foes.duplicate():
 		var fox := f as Node3D
-		var next_x := fox.position.x-fox_speed*dt
-		if protected_time > 0.0:
-			var surface_x := barrier_stop_for_lane(fox.position.z)
-			var stop := surface_x-fox_speed*(dt-protected_time)
-			if (fox.position.x >= surface_x or is_equal_approx(fox.position.x,surface_x)) and next_x < stop:
-				if fox.position.x > surface_x and not is_equal_approx(fox.position.x,surface_x):
-					arena.barrier_impact(fox.position.z)
-				next_x = stop
-		fox.position.x = next_x
+		advance_fox(fox,fox_speed,dt,protected_time)
 		var body := fox.get_node("Body") as Node3D
 		body.position.y = absf(sin(anim*10+fox.position.x))*0.12
 		body.rotation.z = sin(anim*10+fox.position.x)*0.06
@@ -529,6 +620,7 @@ func _physics_process(delta: float) -> void:
 	refresh()
 
 func finish(won: bool) -> void:
+	incoming.hide()
 	playing = false
 	reset_barrier()
 	close_composer()
@@ -539,7 +631,7 @@ func finish(won: bool) -> void:
 		var save := ConfigFile.new()
 		save.set_value("collection","repel",true)
 		var persisted := save.save(save_path)==OK
-		var msg := "Carta conquistada: Repulsão. Use “Repel the foxes” na revanche." if first else "O cristal resistiu às três ondas. Sua carta Repulsão continua disponível."
+		var msg := "Carta conquistada: Repulsão. Experimente repel no Treino e na revanche." if first else "O cristal resistiu às três ondas. Sua carta Repulsão continua disponível."
 		if not persisted:
 			msg += " A coleção ficará disponível nesta sessão."
 		show_sheet("A ponte resistiu",msg,"Jogar revanche",start)
