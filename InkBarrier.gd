@@ -1,11 +1,11 @@
 extends Node2D
 
-const INK := Color("#0b2a47")
-const BLUE := Color("#55cbed")
-const LIGHT := Color("#cffbff")
-const GOLD := Color("#ffc779")
-const HALF_SPAN := 43.0
-const HEIGHT := 72.0
+const ROWS := 7
+const COLUMNS := 12
+const RADIUS := 89.0
+const HALF_SPAN := 48.0
+const HEIGHT := 98.0
+const ARC := 2.22
 const IMPACT_TIME := 0.34
 
 var active := false
@@ -46,77 +46,61 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	var alpha := ease(openness, 0.45)
-	if alpha == 0.0:
-		return
-	var height := HEIGHT * alpha
-	var near := Vector2(1, HALF_SPAN)
-	var far := Vector2(-1, -HALF_SPAN)
-	draw_polyline(PackedVector2Array([far, near]), Color(INK, 0.68 * alpha), 22, true)
-	draw_polyline(PackedVector2Array([far, near]), Color(BLUE, 0.28 * alpha), 13, true)
-	draw_polyline(PackedVector2Array([far, near]), Color(LIGHT, 0.90 * alpha), 2, true)
+# The front of the curved wall is also the contact surface for each lane.
+static func front_offset(lane_y: float) -> float:
+	var angle := asin(clampf(lane_y / HALF_SPAN, -1.0, 1.0))
+	return RADIUS * (cos(angle) - 1.0)
 
-	# The foot follows the collision plane. The bowed top lets the veil show in profile.
-	var crown := PackedVector2Array()
-	for i in range(12):
-		var from := i / 12.0
-		var to := (i + 1) / 12.0
-		var a := _foot(from)
-		var b := _foot(to)
-		var c := _crest(to, height)
-		var d := _crest(from, height)
-		var shimmer := 0.49 + 0.09 * sin(phase * 5.0 + i * 0.9)
-		var base_color := Color(INK, 0.66 * alpha)
-		var crest_color := Color(BLUE, shimmer * alpha)
-		draw_primitive(PackedVector2Array([a, b, c]), PackedColorArray([base_color, base_color, crest_color]), PackedVector2Array())
-		draw_primitive(PackedVector2Array([a, c, d]), PackedColorArray([base_color, crest_color, crest_color]), PackedVector2Array())
-		if i == 0:
-			crown.append(d)
-		crown.append(c)
-	for band in [0.30, 0.62]:
-		var thread := PackedVector2Array()
-		for i in range(13):
-			var along := i / 12.0
-			var wave := float(band) + 0.035 * sin(phase * 6.0 + along * 8.0)
-			thread.append(_foot(along).lerp(crown[i], wave))
-		draw_polyline(thread, Color(BLUE, 0.44 * alpha), 1.5, true)
-	draw_polyline(crown, Color(BLUE, 0.25 * alpha), 12, true)
-	draw_polyline(crown, Color(BLUE, 0.65 * alpha), 4, true)
-	draw_polyline(crown, Color(LIGHT, 0.97 * alpha), 1.4, true)
-	draw_line(far, crown[0], Color(BLUE, 0.65 * alpha), 2, true)
-	draw_line(near, crown[crown.size() - 1], Color(LIGHT, 0.88 * alpha), 2, true)
-	_anchor(far, alpha)
-	_anchor(near, alpha)
+
+func point(angle: float, height: float) -> Vector2:
+	return Vector2(RADIUS * (cos(angle) - 1.0), HALF_SPAN * sin(angle) - height)
+
+
+func _draw() -> void:
+	var visible_rows := openness * (ROWS + 1)
+	for row in range(ROWS + 1):
+		var growth := clampf(visible_rows - row, 0.0, 1.0)
+		if growth <= 0.01:
+			break
+		var stagger := 0.5 * (row % 2)
+		for column in range(-1, COLUMNS):
+			var lo := maxf(0, column + stagger)
+			var hi := minf(COLUMNS, column + stagger + 1.0)
+			if hi <= lo or (row == ROWS and column % 2 != 0):
+				continue
+			draw_brick(row, lo, hi, growth)
 
 	for impact in impacts:
 		var age := impact.y / IMPACT_TIME
-		var at := Vector2(2, impact.x - height * 0.24)
-		var flash := (1.0 - age) * alpha
-		draw_circle(at, 10.0 + 8.0 * age, Color(BLUE, 0.42 * flash), true, -1, true)
-		draw_arc(at, 9.0 + 19.0 * age, 0, TAU, 24, Color(LIGHT, flash), 2.2, true)
-		draw_line(at - Vector2(0, 12.0 * flash), at + Vector2(0, 12.0 * flash), Color(LIGHT, flash), 2, true)
-		for i in range(5):
-			var angle := -1.2 + i * 0.6
-			var direction := Vector2.from_angle(angle)
-			draw_line(at + direction * (6.0 + age * 20.0),
-				at + direction * (10.0 + age * 24.0), Color(GOLD, flash), 2.0, true)
+		var at := Vector2(front_offset(impact.x), impact.x - 26)
+		var flash := 1.0 - age
+		draw_circle(at, 5 * flash, Color(1, 1, 1, flash))
+		draw_arc(at, 5 + 19 * age, 0, TAU, 32, Color(0.7, 0.92, 1, flash), 2, true)
 
 
-func _anchor(at: Vector2, alpha: float) -> void:
-	var shape := PackedVector2Array([
-		at + Vector2(-11, 0), at + Vector2(0, -5), at + Vector2(11, 0),
-		at + Vector2(0, 5),
-	])
-	draw_colored_polygon(shape, Color(INK, 0.9 * alpha))
-	shape.append(shape[0])
-	draw_polyline(shape, Color(GOLD, alpha), 1.8, true)
-
-
-func _foot(along: float) -> Vector2:
-	return Vector2(lerpf(-1, 1, along), lerpf(-HALF_SPAN, HALF_SPAN, along))
-
-
-func _crest(along: float, height: float) -> Vector2:
-	var bow := sin(along * PI)
-	return _foot(along) + Vector2(-(31.0 + 18.0 * bow) * openness, -height * (0.71 + 0.29 * bow))
+func draw_brick(row: int, lo: float, hi: float, growth: float) -> void:
+	var left := lerpf(-ARC, ARC, lo / COLUMNS)
+	var right := lerpf(-ARC, ARC, hi / COLUMNS)
+	var height := HEIGHT / ROWS
+	var bottom := row * height
+	var top := bottom + height * growth * (0.63 if row == ROWS else 1.0)
+	var middle := (left + right) * 0.5
+	var center := point(middle, (bottom + top) * 0.5)
+	var pulse := 0.0
+	for impact in impacts:
+		var hit_point := Vector2(front_offset(impact.x), impact.x - 26)
+		var distance := center.distance_to(hit_point)
+		pulse = maxf(pulse, (1.0 - impact.y / IMPACT_TIME) * exp(-absf(distance - impact.y * 125.0) / 22.0))
+	var face := Color("#204da2").lerp(Color("#a8dcff"), pulse)
+	face.a = (0.33 + 0.08 * sin(phase * 2 + middle + row * 0.65) + 0.25 * pulse) * growth
+	var outline := PackedVector2Array([point(left, bottom), point(middle, bottom), point(right, bottom),
+		point(right, top), point(middle, top), point(left, top)])
+	# Draw each half independently where the cylindrical silhouette folds back.
+	for angle_pair in [[left, middle], [middle, right]]:
+		var a: float = angle_pair[0]
+		var b: float = angle_pair[1]
+		draw_primitive(PackedVector2Array([point(a,bottom),point(b,bottom),point(b,top),point(a,top)]),
+			PackedColorArray([face,face,face,face]), PackedVector2Array())
+	outline.append(outline[0])
+	draw_polyline(outline, Color(0.23, 0.53, 1.0, 0.27 * growth), 4.4, true)
+	draw_polyline(outline, Color(0.76 + pulse * 0.24, 0.90, 1.0, 0.88 * growth), 1.35, true)

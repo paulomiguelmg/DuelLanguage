@@ -274,6 +274,12 @@ func close_lesson() -> void:
 func can_cast_barrier() -> bool:
 	return playing and is_instance_valid(hero) and barrier_cooldown <= 0.0
 
+func barrier_stop_for_lane(lane: float) -> float:
+	var origin := arena.ground(Vector3.ZERO)
+	var lane_y := arena.ground(Vector3(0,0,lane)).y-origin.y
+	var pixels_per_unit := arena.ground(Vector3.RIGHT).x-origin.x
+	return BARRIER_STOP_X + preload("res://InkBarrier.gd").front_offset(lane_y)/pixels_per_unit
+
 func reset_barrier(dissolve := false) -> void:
 	barrier_time = 0.0
 	arena.set_barrier(BARRIER_X,false,dissolve)
@@ -470,10 +476,11 @@ func _physics_process(delta: float) -> void:
 	for f in foes.duplicate():
 		var fox := f as Node3D
 		var next_x := fox.position.x-fox_speed*dt
-		if protected_time > 0.0 and fox.position.x >= BARRIER_STOP_X:
-			var stop := BARRIER_STOP_X-fox_speed*(dt-protected_time)
-			if next_x < stop:
-				if fox.position.x > BARRIER_STOP_X:
+		if protected_time > 0.0:
+			var surface_x := barrier_stop_for_lane(fox.position.z)
+			var stop := surface_x-fox_speed*(dt-protected_time)
+			if (fox.position.x >= surface_x or is_equal_approx(fox.position.x,surface_x)) and next_x < stop:
+				if fox.position.x > surface_x and not is_equal_approx(fox.position.x,surface_x):
 					arena.barrier_impact(fox.position.z)
 				next_x = stop
 		fox.position.x = next_x
