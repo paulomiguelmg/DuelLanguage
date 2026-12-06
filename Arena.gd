@@ -55,6 +55,9 @@ func creature(fox: bool) -> Node3D:
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
 	sprite.texture = ACTORS
+	if not fox:
+		sprite.scale = Vector2.ONE*0.43
+		sprite.position.y = -204*0.43
 	sprite.hframes = 3
 	sprite.vframes = 2
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -71,27 +74,31 @@ func _process(delta: float) -> void:
 		var b := a.get_node("Body") as Node3D
 		var sprite := v.get_node("Sprite") as Sprite2D
 		var pos := ground(a.position)
-		var moving := b.position.y > 0.005
-		if not fox and absf(v.position.x-pos.x)>0.06 and v.position.x>0:
-			sprite.flip_h = pos.x<v.position.x
 		v.position = pos
 		v.z_index = 10+int(a.position.z*4)
 		v.scale = Vector2.ONE*(1.0+a.position.z*0.035)*a.scale.x
-		var beat := int((phase*8 if not fox else -a.position.x*5)+60)%3
-		var pose := 0
 		if fox:
-			pose = 3+posmod(beat,3)
-		elif b.rotation.z < -0.025:
-			pose = 2
-		elif moving:
-			pose = posmod(beat,2)
-		sprite.frame = pose
-		var ratio := 0.31 if fox else 0.43
-		sprite.scale = Vector2.ONE*ratio
-		sprite.position = Vector2(0,-(161 if fox else 204)*ratio-b.position.y*16)
-		sprite.rotation = b.rotation.z*0.26
-		if not fox:
-			sprite.position.y += sin(phase*3)*1.2
+			sprite.frame = 3+posmod(int(-a.position.x*5+60),3)
+			sprite.scale = Vector2.ONE*0.31
+			sprite.position = Vector2(0,-161*0.31-b.position.y*16)
+			sprite.rotation = b.rotation.z*0.26
+
+func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, cooldown: float, clock: float) -> void:
+	var sprite := actor.get_node("Art/Sprite") as Sprite2D
+	var step := sin(stride)
+	var lift := absf(step)*3.4*pace
+	var reach := 0.0
+	sprite.flip_h = facing < 0
+	sprite.frame = 1 if pace > 0.12 and step > -0.28 else 0
+	if cooldown > 0.40:
+		# Shield connects on the damage tick, then settles back over a quarter second.
+		reach = smoothstep(0.40,0.66,cooldown)
+		sprite.frame = 2
+	elif cooldown > 0 and cooldown < 0.11:
+		reach = -0.22*(1.0-cooldown/0.11)
+	sprite.scale = Vector2.ONE*0.43
+	sprite.position = Vector2(facing*(10.0*reach+1.4*step*pace),-204*0.43-lift+sin(clock*2.6)*(1.0-pace))
+	sprite.rotation = facing*(0.045*reach+0.018*step*pace)
 
 func burst(pos: Vector3, color: Color) -> void:
 	var origin := ground(pos)

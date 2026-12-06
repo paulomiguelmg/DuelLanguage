@@ -61,6 +61,9 @@ var spawned := 0
 var integrity := 6
 var kills := 0
 var spawn_time := 0.0
+var guardian_speed := 0.0
+var stride := 0.0
+var facing := 1.0
 var attack_time := 0.0
 var cooldowns := [0.0,0.0,0.0,0.0,0.0,0.0]
 var stance := 3
@@ -258,6 +261,9 @@ func start() -> void:
 	barrier_cooldown = 0.0
 	spawn_time = 0.8
 	attack_time = 0
+	guardian_speed = 0.0
+	stride = 0.0
+	facing = 1.0
 	stance = 3
 	cooldowns.fill(0.0)
 	playing = true
@@ -594,21 +600,30 @@ func _physics_process(delta: float) -> void:
 		for f in foes:
 			if target==null or f.position.x<target.position.x:
 				target = f
-	var dest := target.position if target!=null else home
-	hero.position = hero.position.move_toward(dest,dt*GUARDIAN_SPEED)
-	var torso := hero.get_node("Body") as Node3D
-	torso.position.y = absf(sin(anim*8))*0.09 if hero.position.distance_to(dest)>0.2 else 0.0
+	var dest := home
+	if target != null:
+		# Keep the shield in contact with the enemy instead of walking through its sprite.
+		dest = target.position - Vector3(0.95,0,0)
+	var distance := hero.position.distance_to(dest)
+	var desired_speed := minf(GUARDIAN_SPEED, sqrt(2.0*30.0*distance))
+	guardian_speed = move_toward(guardian_speed,desired_speed,dt*30.0)
+	var previous := hero.position
+	hero.position = previous.move_toward(dest,dt*guardian_speed)
+	var travel := previous.distance_to(hero.position)
+	stride += travel*TAU/1.65
+	var look_x := target.position.x-hero.position.x if target != null else dest.x-previous.x
+	if absf(look_x)>0.08:
+		facing = signf(look_x)
 	attack_time -= dt
 	if target!=null and hero.position.distance_to(target.position)<1.35 and attack_time<=0:
 		attack_time = 0.66
 		var hp := int(target.get_meta("hp"))-1
 		target.set_meta("hp",hp)
 		arena.burst(target.position,Stage.GOLD)
-		torso.rotation.z = -0.22
-		create_tween().tween_property(torso,"rotation:z",0.0,0.2)
 		if hp<=0:
 			kills += 1
 			remove_fox(target)
+	arena.pose_guardian(hero,facing,stride,travel/maxf(dt,0.00001)/GUARDIAN_SPEED,attack_time,anim)
 	if spawned==LIMITS[wave] and foes.is_empty():
 		if wave==2:
 			finish(true)
