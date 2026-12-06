@@ -1,0 +1,392 @@
+extends Node3D
+
+const Stage = preload("res://Arena.gd")
+
+const PAPER := Color("#f6ecd6")
+const MINT := Color("#74e0c7")
+const GOLD := Color("#e6b873")
+const DARK := Color("#17233a")
+const MUTED := Color("#a9bbd1")
+var save_path := "user://duel.cfg"
+# name, English verb, English target, local effect
+const CARDS := [
+	["Invocação", "Summon", "the guardian", "Traz o Guardião para a ponte."],
+	["Proteção", "Guard", "the crystal", "Recua para defender o cristal."],
+	["Perseguição", "Chase", "the fox", "Persegue a raposa mais avançada."],
+	["Resistência", "Hold", "the bridge", "Segura a passagem no centro."],
+	["Restauração", "Mend", "the crystal", "Restaura 2 de integridade."],
+	["Repulsão", "Repel", "the foxes", "Empurra todas as raposas para trás."]
+]
+const LIMITS := [2,4,6]
+var arena := Stage.new()
+var hud := Control.new()
+var deck: Array[Button] = []
+var banner: Label
+var health: Label
+var wave_label: Label
+var sheet: Panel
+var composer: Panel
+var tempo: Button
+var card := -1
+var verb_ok := false
+var slow := true
+var unlocked := false
+var playing := false
+var wave := 0
+var spawned := 0
+var integrity := 6
+var kills := 0
+var spawn_time := 0.0
+var attack_time := 0.0
+var cooldowns := [0.0,0.0,0.0,0.0,0.0,0.0]
+var stance := 3
+var hero: Node3D
+var foes: Array[Node3D] = []
+var anim := 0.0
+var sound := AudioStreamPlayer.new()
+var tones := {}
+
+func _ready() -> void:
+	add_child(arena)
+	add_child(sound)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(hud)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var save := ConfigFile.new()
+	if save.load(save_path) == OK:
+		unlocked = save.get_value("collection","repel",false)
+	build_hud()
+	intro()
+
+func style(bg: Color, edge: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = edge
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(8)
+	return s
+
+func place(parent: Control, n: Control, x: float,y: float,w: float,h: float) -> void:
+	parent.add_child(n)
+	n.position = Vector2(x,y)
+	n.size = Vector2(w,h)
+
+func panel(parent: Control,x: int,y: int,w: int,h: int) -> Panel:
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel",style(Color("#171b22f4"),Color("#b58a48")))
+	place(parent,p,x,y,w,h)
+	return p
+
+func label(parent: Control,words: String,x: int,y: int,w: int,h: int,px: int,c: Color) -> Label:
+	var l := Label.new()
+	l.text = words
+	l.add_theme_font_size_override("font_size",px)
+	l.add_theme_color_override("font_color",c)
+	place(parent,l,x,y,w,h)
+	return l
+
+func button(parent: Control,words: String,x: int,y: int,w: int,h: int,action: Callable) -> Button:
+	var b := Button.new()
+	b.text = words
+	b.add_theme_font_size_override("font_size",17)
+	b.add_theme_stylebox_override("normal",style(DARK,Color("#60778a")))
+	b.add_theme_stylebox_override("hover",style(Color("#285052"),MINT))
+	b.add_theme_stylebox_override("pressed",style(Color("#305e62"),GOLD))
+	b.add_theme_stylebox_override("disabled",style(Color("#202c40"),Color("#39485a")))
+	b.pressed.connect(action)
+	place(parent,b,x,y,w,h)
+	return b
+
+func picture(parent: Control, index: int, x: int, y: int, w: int, h: int) -> TextureRect:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = preload("res://art/cartas.png")
+	atlas.region = Rect2((index%3)*512, floori(index/3.0)*512,512,512)
+	var pic := TextureRect.new()
+	pic.texture = atlas
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(parent,pic,x,y,w,h)
+	return pic
+
+func build_hud() -> void:
+	var top := panel(hud,18,15,238,66)
+	label(top,"A PONTE DE TINTA",14,4,213,27,17,GOLD)
+	health = label(top,"",14,29,215,29,19,MINT)
+	var chapter := panel(hud,1028,15,233,66)
+	wave_label = label(chapter,"",15,4,203,25,17,GOLD)
+	tempo = button(chapter,"Frases: câmera lenta",10,31,213,29,toggle_tempo)
+	var hint := panel(hud,173,485,934,31)
+	banner = label(hint,"",10,0,914,31,15,PAPER)
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i in range(CARDS.size()):
+		var b := button(hud,"",149+i*166,529,152,179,select_card.bind(i))
+		var border := style(Color("#241c22"),GOLD.darkened(0.25))
+		border.set_border_width_all(3)
+		b.add_theme_stylebox_override("normal",border)
+		b.add_theme_stylebox_override("disabled",border)
+		var pic := picture(b,i,6,6,140,121)
+		pic.name = "Illustration"
+		var title := label(b,str(CARDS[i][0]),2,127,148,26,18,GOLD)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var caption := label(b,"",2,151,148,19,13,PAPER)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.name = "Caption"
+		b.pivot_offset = Vector2(76,178)
+		b.mouse_entered.connect(lift_card.bind(b,true))
+		b.mouse_exited.connect(lift_card.bind(b,false))
+		b.tooltip_text = CARDS[i][3]
+		deck.append(b)
+	refresh()
+
+func lift_card(b: Button, raised: bool) -> void:
+	var rise := raised and not b.disabled
+	if b.has_meta("hover_tween"):
+		var previous: Tween = b.get_meta("hover_tween")
+		previous.kill()
+	var motion := create_tween().set_parallel()
+	b.set_meta("hover_tween",motion)
+	motion.tween_property(b,"position:y",519 if rise else 529,0.13)
+	motion.tween_property(b,"scale",Vector2.ONE*(1.035 if rise else 1.0),0.13)
+
+func toggle_tempo() -> void:
+	slow = not slow
+	tempo.text = "Frases: câmera lenta" if slow else "Frases: tempo real"
+
+func refresh() -> void:
+	wave_label.text = "ONDA   %d / 3" % (wave+1)
+	health.text = "CRISTAL   %d / 6" % integrity
+	for i in range(deck.size()):
+		var locked: bool = i == 5 and not unlocked
+		var extra := str(CARDS[i][1])
+		if locked:
+			extra = "Vença a fase"
+		elif cooldowns[i] > 0:
+			extra = "Recarga %ds" % ceili(cooldowns[i])
+		deck[i].get_node("Caption").text = extra
+		deck[i].disabled = not playing or locked or cooldowns[i]>0 or (i==0 and hero!=null) or (i!=0 and hero==null)
+		deck[i].get_node("Illustration").modulate = Color("#72717d") if locked else Color.WHITE
+
+func show_sheet(title: String,story: String,cta: String) -> void:
+	sheet = panel(hud,262,153,756,278)
+	picture(sheet,5 if unlocked and not playing and wave==2 else 0,7,7,211,264)
+	label(sheet,"DUELLANGUAGE   /   CAMPANHA",238,18,490,24,15,MINT)
+	label(sheet,title,238,50,495,52,32,GOLD)
+	var desc := label(sheet,story,238,102,490,94,18,PAPER)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button(sheet,cta,238,209,305,47,start)
+
+func intro() -> void:
+	show_sheet("A Ponte de Tinta","As raposas do Escriba atravessam o rio. Invoque o Guardião e forme ordens em inglês para proteger o último cristal da Deusa das Palavras.","Iniciar duelo")
+
+func start() -> void:
+	if is_instance_valid(sheet):
+		sheet.queue_free()
+	close_composer()
+	for f in foes:
+		f.queue_free()
+	foes.clear()
+	if is_instance_valid(hero):
+		hero.queue_free()
+	hero = null
+	wave = 0
+	spawned = 0
+	kills = 0
+	integrity = 6
+	spawn_time = 0.8
+	attack_time = 0
+	stance = 3
+	cooldowns.fill(0.0)
+	playing = true
+	banner.text = "Invoque o Guardião para começar. Escolha a carta Invocação."
+	refresh()
+
+func close_composer() -> void:
+	if is_instance_valid(composer):
+		composer.hide()
+		composer.queue_free()
+	composer = null
+	card = -1
+
+func select_card(i: int) -> void:
+	if not playing or deck[i].disabled:
+		return
+	close_composer()
+	card = i
+	verb_ok = false
+	draw_composer()
+
+func draw_composer() -> void:
+	if is_instance_valid(composer):
+		composer.hide()
+		composer.queue_free()
+	composer = panel(hud,279,319,722,159)
+	var line := "Escolha o verbo" if not verb_ok else str(CARDS[card][1])+"  ______"
+	label(composer,line,20,10,555,38,24,PAPER)
+	label(composer,str(CARDS[card][3]),20,51,668,30,17,MUTED)
+	button(composer,"Fechar",609,12,95,36,close_composer)
+	var correct := str(CARDS[card][2] if verb_ok else CARDS[card][1])
+	var options: Array[String] = [correct]
+	var column := 2 if verb_ok else 1
+	for offset in range(1,6):
+		var alt := str(CARDS[(card+offset)%6][column])
+		if alt not in options:
+			options.append(alt)
+		if options.size()==3:
+			break
+	options.shuffle()
+	for i in range(options.size()):
+		button(composer,options[i],20+i*230,98,217,48,choose.bind(options[i]))
+
+func choose(word: String) -> void:
+	if card<0 or not playing:
+		return
+	var correct := str(CARDS[card][2] if verb_ok else CARDS[card][1])
+	if word != correct:
+		banner.text = "Para esta carta, procure “%s”. Tente de novo." % correct
+		return
+	if not verb_ok:
+		verb_ok = true
+		draw_composer()
+		return
+	var chosen := card
+	close_composer()
+	resolve_card(chosen)
+
+func resolve_card(i: int) -> void:
+	banner.text = "%s %s.   •   %s" % [CARDS[i][1],CARDS[i][2],CARDS[i][3]]
+	tone(330+i*55)
+	match i:
+		0:
+			hero = arena.creature(false)
+			hero.position = Vector3(-2.4,0.18,0)
+			hero.scale = Vector3.ONE*0.1
+			create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(hero,"scale",Vector3.ONE,0.45)
+			arena.burst(hero.position,Stage.JADE)
+		1,2,3:
+			stance = i
+		4:
+			integrity = mini(6,integrity+2)
+			cooldowns[i] = 10.0
+			arena.burst(Vector3(-8.3,0.2,0),Stage.JADE)
+		5:
+			for f in foes:
+				f.position.x = minf(9.0,f.position.x+2.6)
+				arena.burst(f.position,Stage.GOLD)
+			cooldowns[i] = 9.0
+	refresh()
+
+func spawn_fox() -> void:
+	var f := arena.creature(true)
+	var lane := 0.0 if wave==0 else (1.65 if spawned%2==0 else -1.65)
+	f.position = Vector3(8.5,0.18,lane)
+	f.set_meta("hp",2)
+	foes.append(f)
+	spawned += 1
+
+func remove_fox(f: Node3D) -> void:
+	foes.erase(f)
+	f.queue_free()
+
+func nearest(pos: Vector3, radius: float) -> Node3D:
+	var target: Node3D = null
+	for f in foes:
+		var distance := pos.distance_to(f.position)
+		if distance < radius:
+			radius = distance
+			target = f
+	return target
+
+func _physics_process(delta: float) -> void:
+	if not playing or not is_instance_valid(hero):
+		return
+	var dt := delta*(0.18 if card>=0 and slow else 1.0)
+	anim += dt
+	for i in range(cooldowns.size()):
+		cooldowns[i] = maxf(0,cooldowns[i]-dt)
+	spawn_time -= dt
+	if spawned<LIMITS[wave] and spawn_time<=0:
+		spawn_fox()
+		spawn_time = 2.5-wave*0.32
+	for f in foes.duplicate():
+		var fox := f as Node3D
+		fox.position.x -= (1.2+wave*0.17)*dt
+		var body := fox.get_node("Body") as Node3D
+		body.position.y = absf(sin(anim*10+fox.position.x))*0.12
+		body.rotation.z = sin(anim*10+fox.position.x)*0.06
+		if fox.position.x < -6.2:
+			fox.position.z = move_toward(fox.position.z,0,dt*1.5)
+		if fox.position.x < -8:
+			remove_fox(fox)
+			integrity -= 2
+			arena.burst(Vector3(-8.3,0.4,0),Color.CORAL)
+			if integrity<=0:
+				finish(false)
+				return
+	var home := Vector3(-6.7 if stance==1 else -0.5,0.18,0)
+	var target := nearest(home,4.3 if stance==1 else 1.55)
+	if stance==2:
+		target = null
+		for f in foes:
+			if target==null or f.position.x<target.position.x:
+				target = f
+	var dest := target.position if target!=null else home
+	hero.position = hero.position.move_toward(dest,dt*4.9)
+	var torso := hero.get_node("Body") as Node3D
+	torso.position.y = absf(sin(anim*8))*0.09 if hero.position.distance_to(dest)>0.2 else 0.0
+	attack_time -= dt
+	if target!=null and hero.position.distance_to(target.position)<1.35 and attack_time<=0:
+		attack_time = 0.66
+		var hp := int(target.get_meta("hp"))-1
+		target.set_meta("hp",hp)
+		arena.burst(target.position,Stage.GOLD)
+		torso.rotation.z = -0.22
+		create_tween().tween_property(torso,"rotation:z",0.0,0.2)
+		if hp<=0:
+			kills += 1
+			remove_fox(target)
+	if spawned==LIMITS[wave] and foes.is_empty():
+		if wave==2:
+			finish(true)
+			return
+		wave += 1
+		spawned = 0
+		spawn_time = 2.6
+		banner.text = "Onda %d: vigie os dois caminhos. Chase segue a raposa mais avançada." % (wave+1)
+	refresh()
+
+func finish(won: bool) -> void:
+	playing = false
+	close_composer()
+	refresh()
+	if won:
+		var first := not unlocked
+		unlocked = true
+		var save := ConfigFile.new()
+		save.set_value("collection","repel",true)
+		var persisted := save.save(save_path)==OK
+		var msg := "Carta conquistada: Repulsão. Use “Repel the foxes” na revanche." if first else "O cristal resistiu às três ondas. Sua carta Repulsão continua disponível."
+		if not persisted:
+			msg += " A coleção ficará disponível nesta sessão."
+		show_sheet("A ponte resistiu",msg,"Jogar revanche")
+	else:
+		show_sheet("O cristal se apagou","As raposas atravessaram a defesa. Use Chase para persegui-las ou Guard para defender o cristal.","Tentar novamente")
+	banner.text = "%d raposas derrotadas." % kills
+
+func tone(hz: int) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if not tones.has(hz):
+		var stream := AudioStreamWAV.new()
+		stream.mix_rate = 22050
+		stream.format = AudioStreamWAV.FORMAT_8_BITS
+		var data := PackedByteArray()
+		for i in range(3308):
+			var t := float(i)/22050
+			data.append(int(sin(TAU*hz*t)*50*exp(-23*t)) & 255)
+		stream.data = data
+		tones[hz] = stream
+	sound.stream = tones[hz]
+	sound.volume_db = -12
+	sound.play()
