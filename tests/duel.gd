@@ -107,6 +107,30 @@ func check_battle_barrier() -> void:
 	game.start()
 	check(not game.arena.barrier.visible and game.barrier_cooldown == 0.0 and game.foes.is_empty(), "reiniciar limpa a barreira e a recarga")
 
+func check_guardian_hit() -> void:
+	game.start()
+	game.bridge_wave = 0
+	cast_card(0)
+	cast_card(2)
+	game.spawn_fox()
+	game.spawn_time = 99.0
+	var fox: Node3D = game.foes[0]
+	fox.position = game.hero.position+Vector3(1.15,0,0)
+	game._physics_process(1.0/60.0)
+	check(game.attack_target == fox and fox.get_meta("hp") == 2,"guardião prepara o golpe antes de causar dano")
+	for i in range(9):
+		game._physics_process(1.0/60.0)
+	check(fox.get_meta("hp") == 1 and game.attack_target == null,"contato tira um ponto de vida uma única vez")
+	var before_recoil := fox.position.x
+	for i in range(6):
+		game._physics_process(1.0/60.0)
+	check(fox.position.x > before_recoil and fox.get_meta("hp") == 1,"raposa recua sem sofrer dano contínuo")
+	for i in range(100):
+		if not game.foes.has(fox):
+			break
+		game._physics_process(1.0/60.0)
+	check(game.foes.is_empty() and game.kills == 1,"segundo impacto derrota a raposa e registra uma baixa")
+
 func run() -> void:
 	game = load("res://Bridge.tscn").instantiate()
 	game.save_path = "user://duel-qa-%s.cfg" % OS.get_process_id()
@@ -130,6 +154,8 @@ func run() -> void:
 	game.bridge_wave = 0
 	cast_card(0)
 	check_battle_barrier()
+	check_guardian_hit()
+	game.start()
 	game.bridge_wave = 0
 	cast_card(0)
 	game.select_card(2)

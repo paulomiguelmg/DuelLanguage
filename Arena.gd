@@ -83,22 +83,69 @@ func _process(delta: float) -> void:
 			sprite.position = Vector2(0,-161*0.31-b.position.y*16)
 			sprite.rotation = b.rotation.z*0.26
 
-func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, cooldown: float, clock: float) -> void:
+func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, swing: float, windup: float, clock: float) -> void:
 	var sprite := actor.get_node("Art/Sprite") as Sprite2D
 	var step := sin(stride)
 	var lift := absf(step)*3.4*pace
 	var reach := 0.0
 	sprite.flip_h = facing < 0
 	sprite.frame = 1 if pace > 0.12 and step > -0.28 else 0
-	if cooldown > 0.40:
-		# Shield connects on the damage tick, then settles back over a quarter second.
-		reach = smoothstep(0.40,0.66,cooldown)
+	if swing < windup:
+		reach = -0.7*smoothstep(0.0,windup,swing)
+	elif swing < windup+0.23:
+		reach = 1.0-smoothstep(windup,windup+0.23,swing)
 		sprite.frame = 2
-	elif cooldown > 0 and cooldown < 0.11:
-		reach = -0.22*(1.0-cooldown/0.11)
 	sprite.scale = Vector2.ONE*0.43
-	sprite.position = Vector2(facing*(10.0*reach+1.4*step*pace),-204*0.43-lift+sin(clock*2.6)*(1.0-pace))
+	sprite.position = Vector2(facing*(17.0*reach+1.4*step*pace),-204*0.43-lift+sin(clock*2.6)*(1.0-pace))
 	sprite.rotation = facing*(0.045*reach+0.018*step*pace)
+
+func shield_impact(fox: Node3D, facing: float, defeated: bool) -> void:
+	var sprite := fox.get_node("Art/Sprite") as Sprite2D
+	var origin := ground(fox.position)+Vector2(-facing*22,-32)
+	var flare := Line2D.new()
+	flare.points = PackedVector2Array([Vector2(11,-25),Vector2(-3,-10),Vector2(3,0),
+		Vector2(-7,10),Vector2(4,23)])
+	flare.position = origin
+	flare.scale.x = facing
+	flare.width = 4.0
+	flare.default_color = Color("#fff3cc")
+	flare.antialiased = true
+	effects.add_child(flare)
+	var flash := flare.create_tween()
+	flash.tween_property(flare,"modulate:a",0.0,0.16)
+	flash.tween_callback(flare.queue_free)
+
+	for i in range(5):
+		var spark := Line2D.new()
+		spark.points = PackedVector2Array([Vector2.ZERO,Vector2(facing*10,(i-2)*3)])
+		spark.position = origin
+		spark.width = 2.5
+		spark.default_color = GOLD
+		spark.antialiased = true
+		effects.add_child(spark)
+		var motion := spark.create_tween().set_parallel()
+		motion.tween_property(spark,"position",origin+Vector2(facing*(15+abs(i-2)*5),(i-2)*13),0.2)
+		motion.tween_property(spark,"modulate:a",0.0,0.2)
+		motion.chain().tween_callback(spark.queue_free)
+
+	if defeated:
+		var silhouette := Sprite2D.new()
+		silhouette.texture = sprite.texture
+		silhouette.hframes = sprite.hframes
+		silhouette.vframes = sprite.vframes
+		silhouette.frame = sprite.frame if sprite.frame >= 3 else 3
+		silhouette.position = ground(fox.position)+Vector2(0,-49)
+		silhouette.scale = Vector2.ONE*0.31
+		silhouette.self_modulate = Color("#ffd5a2")
+		effects.add_child(silhouette)
+		var fall := silhouette.create_tween().set_parallel()
+		fall.tween_property(silhouette,"position",silhouette.position+Vector2(facing*37,8),0.25)
+		fall.tween_property(silhouette,"rotation",facing*0.27,0.25)
+		fall.tween_property(silhouette,"modulate:a",0.0,0.25)
+		fall.chain().tween_callback(silhouette.queue_free)
+	else:
+		sprite.self_modulate = Color("#ffab79")
+		sprite.create_tween().tween_property(sprite,"self_modulate",Color.WHITE,0.2)
 
 func burst(pos: Vector3, color: Color) -> void:
 	var origin := ground(pos)

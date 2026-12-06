@@ -64,6 +64,12 @@ var spawn_time := 0.0
 var guardian_speed := 0.0
 var stride := 0.0
 var facing := 1.0
+const SHIELD_RANGE := 1.35
+const SHIELD_WINDUP := 0.12
+const SHIELD_INTERVAL := 0.66
+const HIT_PUSH_SPEED := 9.0
+const HIT_PUSH_DECELERATION := 50.0
+var attack_target: Node3D
 var attack_time := 0.0
 var cooldowns := [0.0,0.0,0.0,0.0,0.0,0.0]
 var stance := 3
@@ -261,6 +267,7 @@ func start() -> void:
 	barrier_cooldown = 0.0
 	spawn_time = 0.8
 	attack_time = 0
+	attack_target = null
 	guardian_speed = 0.0
 	stride = 0.0
 	facing = 1.0
@@ -580,7 +587,16 @@ func _physics_process(delta: float) -> void:
 	var fox_speed := 1.2+wave*0.17
 	for f in foes.duplicate():
 		var fox := f as Node3D
-		advance_fox(fox,fox_speed,dt,protected_time)
+		var push := float(fox.get_meta("hit_push",0.0))
+		if not is_zero_approx(push):
+			var recoil_time := minf(dt,absf(push)/HIT_PUSH_DECELERATION)
+			var remaining_push := move_toward(push,0.0,recoil_time*HIT_PUSH_DECELERATION)
+			var recoil_distance := (push+remaining_push)*0.5*recoil_time
+			advance_fox(fox,-recoil_distance/maxf(dt,0.00001),dt,protected_time)
+			fox.position.x = minf(9.0,fox.position.x)
+			fox.set_meta("hit_push",remaining_push)
+		else:
+			advance_fox(fox,fox_speed,dt,protected_time)
 		var body := fox.get_node("Body") as Node3D
 		body.position.y = absf(sin(anim*10+fox.position.x))*0.12
 		body.rotation.z = sin(anim*10+fox.position.x)*0.06
@@ -604,6 +620,8 @@ func _physics_process(delta: float) -> void:
 	if target != null:
 		# Keep the shield in contact with the enemy instead of walking through its sprite.
 		dest = target.position - Vector3(0.95,0,0)
+	if attack_target != null:
+		dest = hero.position
 	var distance := hero.position.distance_to(dest)
 	var desired_speed := minf(GUARDIAN_SPEED, sqrt(2.0*30.0*distance))
 	guardian_speed = move_toward(guardian_speed,desired_speed,dt*30.0)
@@ -612,18 +630,18 @@ func _physics_process(delta: float) -> void:
 	var travel := previous.distance_to(hero.position)
 	stride += travel*TAU/1.65
 	var look_x := target.position.x-hero.position.x if target != null else dest.x-previous.x
-	if absf(look_x)>0.08:
+	if attack_target == null and absf(look_x)>0.08:
 		facing = signf(look_x)
-	attack_time -= dt
-	if target!=null and hero.position.distance_to(target.position)<1.35 and attack_time<=0:
-		attack_time = 0.66
-		var hp := int(target.get_meta("hp"))-1
-		target.set_meta("hp",hp)
-		arena.burst(target.position,Stage.GOLD)
-		if hp<=0:
-			kills += 1
-			remove_fox(target)
-	arena.pose_guardian(hero,facing,stride,travel/maxf(dt,0.00001)/GUARDIAN_SPEED,attack_time,anim)
+	attack_time = maxf(0.0,attack_time-dt)
+	if attack_target != null and attack_time <= SHIELD_INTERVAL-SHIELD_WINDUP:
+		if foes.has(attack_target) and hero.position.distance_to(attack_target.position) <= SHIELD_RANGE+0.25:
+			shield_hit(attack_target)
+		attack_target = null
+	if target != null and foes.has(target) and attack_time <= 0.0 and hero.position.distance_to(target.position) < SHIELD_RANGE:
+		attack_target = target
+		attack_time = SHIELD_INTERVAL
+	arena.pose_guardian(hero,facing,stride,travel/maxf(dt,0.00001)/GUARDIAN_SPEED,
+		SHIELD_INTERVAL-attack_time,SHIELD_WINDUP,anim)
 	if spawned==LIMITS[wave] and foes.is_empty():
 		if wave==2:
 			finish(true)
@@ -633,6 +651,17 @@ func _physics_process(delta: float) -> void:
 		spawn_time = 2.6
 		banner.text = "Onda %d a caminho. Escolha sua defesa." % (wave+1)
 	refresh()
+
+func shield_hit(fox: Node3D) -> void:
+	var hp := int(fox.get_meta("hp"))-1
+	fox.set_meta("hp",hp)
+	arena.shield_impact(fox,facing,hp <= 0)
+	tone(145)
+	if hp <= 0:
+		kills += 1
+		remove_fox(fox)
+	else:
+		fox.set_meta("hit_push",facing*HIT_PUSH_SPEED)
 
 func finish(won: bool) -> void:
 	incoming.hide()
