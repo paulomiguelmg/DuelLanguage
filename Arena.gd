@@ -6,6 +6,7 @@ const ACTORS := preload("res://art/atores.png")
 const LAND := preload("res://art/ponte.png")
 var actors: Array[Node3D] = []
 var effects := Node2D.new()
+var barrier := Node2D.new()
 var phase := 0.0
 
 func ground(p: Vector3) -> Vector2:
@@ -23,6 +24,26 @@ func _ready() -> void:
 	add_child(landscape)
 	effects.z_index = 90
 	add_child(effects)
+	effects.add_child(barrier)
+	barrier.hide()
+	var shield := Polygon2D.new()
+	shield.polygon = PackedVector2Array([
+		Vector2(-13,-77), Vector2(6,-55), Vector2(10,48), Vector2(-9,64),
+	])
+	shield.color = Color("#589fee60")
+	barrier.add_child(shield)
+	var edge := Line2D.new()
+	edge.points = PackedVector2Array([
+		Vector2(-13,-77), Vector2(6,-55), Vector2(10,48), Vector2(-9,64), Vector2(-13,-77),
+	])
+	edge.width = 3
+	edge.default_color = Color("#a5deff")
+	edge.antialiased = true
+	barrier.add_child(edge)
+
+func set_barrier(x: float, active: bool) -> void:
+	barrier.position = ground(Vector3(x,0,0))
+	barrier.visible = active
 
 func creature(fox: bool) -> Node3D:
 	var root := Node3D.new()

@@ -10,6 +10,6 @@ Escolha **Iniciar duelo**, clique em **Invocação** e forme **Summon the guardi
 
 Proteja o cristal durante três ondas. Cada raposa que chega tira dois pontos de integridade. A vitória desbloqueia **Repel the foxes** para a revanche e salva a carta no perfil local do jogo.
 
-## Testar a carta Reconhecimento
+## Treino e Barreira de Tinta
 
-Depois de invocar o Guardião, ouça os três exemplos com **can** e prossiga para a onda. Antes que apareça a primeira raposa, escolha **Reconhecimento** e monte **Can the foxes cross the bridge?**. Toque em um bloco selecionado para removê-lo. A resposta revela se a onda segue pela ponte ou pelos caminhos laterais. Na revanche, a carta propõe uma pergunta diferente sobre o Guardião.
+No menu, escolha **Treino** para ouvir a frase **The guardian can block the foxes.** e praticar sua montagem. Volte ao menu para iniciar o duelo. Depois de invocar o Guardião, use **Barreira de Tinta** quando as raposas se aproximarem do cristal. A frase ergue uma barreira por quatro segundos e inicia a recarga de doze segundos.

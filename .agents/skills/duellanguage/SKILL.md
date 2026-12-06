@@ -25,6 +25,8 @@ O [README do protótipo](https://github.com/paulomiguelmg/DuelLanguage/blob/ca28
 
 ## Mecânica e aprendizado a aprimorar
 
+- Apresente a lição e os exemplos guiados no Treino antes do duelo. No duelo, deixe o jogador aplicar a estrutura por meio da carta correspondente e sentir seu efeito na arena.
+
 - Comece com blocos selecionáveis em inglês. Ensine com ordens curtas, como `Summon the guardian`, e apresente depois ordens mais variadas conforme o jogador ganha cartas. Considere digitação como desafio opcional após validar o fluxo por toque.
 - Ao desenhar uma carta, especifique a decisão tática que ela abre, as ordens aceitas e o efeito observável. Separe um erro de inglês de uma ordem válida que não se aplica ao estado da arena. Dê feedback breve em português e deixe o jogador corrigir a montagem.
 - Aprimore os dois ritmos do duelo. Verifique se a câmera lenta dá tempo para ler e montar a ordem nas ondas mais intensas e se o tempo real continua legível.

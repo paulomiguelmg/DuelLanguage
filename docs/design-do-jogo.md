@@ -11,27 +11,16 @@ Na [versão original da Ponte de Tinta](https://github.com/paulomiguelmg/DuelLan
 3. A câmera lenta dá tempo para montar a ordem enquanto a arena continua ativa. O botão no topo permite alternar para tempo real.
 4. A vitória desbloqueia **Repel the foxes** para a revanche. A carta fica salva no perfil local.
 
-## Briefing da próxima versão — Inglês que muda o duelo
+## Briefing da próxima versão — Treino de can e Barreira de Tinta
 
-**Status:** implementação na `dev`, para teste no duelo original.
+O [teste anterior](https://github.com/paulomiguelmg/DuelLanguage/commit/e9906ee2969b8b7a6c5c586a3ac01ecbdefe7e3b) colocava a lição entre a invocação e a primeira onda. O feedback do jogador foi separar a explicação da partida e ligar a estrutura gramatical a um poder específico.
 
-Cada carta deve ter um objetivo de inglês e uma vantagem tática que faça sentido para a frase. O jogador aprende uma estrutura em uma situação guiada, usa a estrutura para agir no duelo e volta a usá-la em um contexto novo.
+- **Treino.** O menu da Ponte de Tinta oferece **Treino** e **Iniciar duelo**. No treino, o jogador ouve e lê **The guardian can block the foxes.** e aprende a usar **can** seguido de um verbo na forma base. Pode montar a frase da carta sem ondas ou cronômetro.
+- **Duelo.** A invocação dá início às ondas. A carta azul **Barreira de Tinta** usa a mesma montagem do treino e aciona uma barreira visível diante do cristal. As raposas param na barreira por até quatro segundos de combate. A recarga de doze segundos começa ao ativar a carta.
+- **Decisão tática.** Ativar cedo demais pode desperdiçar o efeito. Perto do cristal, a barreira ganha tempo para o Guardião interceptar as raposas. A frase comunica a capacidade que o poder realiza.
+- **Validação.** Entrar e sair do treino sem iniciar ondas, corrigir a ordem dos blocos, jogar desde o início sem lição obrigatória, verificar a barreira no caminho central e lateral e confirmar duração e recarga. O teste com jogadores deve observar se a lição ajuda a usar a carta e se o duelo fica mais fluido.
 
-### Primeiro módulo — afirmação, negação e pergunta com can
-
-Mantenha **Summon the guardian** na abertura. Antes de uma onda, apresente exemplos escritos e falados das três formas, com a ponte como apoio visual.
-
-| Forma | Exemplo | O que o jogador aprende |
-|---|---|---|
-| Afirmação | **The foxes can cross the bridge.** | Comunicar que as raposas conseguem atravessar. |
-| Negação | **The foxes can't cross the bridge.** | Usar **can't** para comunicar que a rota está fora do alcance das raposas. |
-| Pergunta | **Can the foxes cross the bridge?** | Colocar **can** antes do sujeito para pedir a informação. |
-
-Durante o duelo, a carta **Reconhecimento** permite montar **Can** + **the foxes** + **cross the bridge?**. A resposta revela se a próxima onda pode atravessar a ponte. O jogador decide se vale a pena descobrir a rota antes de posicionar o guardião ou se já tem informação suficiente para agir.
-
-Se o jogador mantiver a ordem da afirmação ao tentar fazer a pergunta, explique em português: “Para fazer esta pergunta, coloque **can** antes de **the foxes**.” Deixe o jogador reorganizar os blocos na câmera lenta. Na revanche, reutilize a carta em uma situação nova com **Can the guardian reach the crystal?**, sem mostrar a frase-modelo. A afirmação e a negação entram na lição como contraste. O efeito de eventuais cartas próprias para essas formas fica em aberto.
-
-Na arena original, **Reconhecimento** é uma carta azul de pergunta, disponível depois da invocação e antes da primeira raposa de cada onda. Uma das três ondas usa a passagem central e as outras duas entram pelos caminhos laterais. A ordem entre elas varia a cada partida. A resposta em inglês e um efeito na arena indicam a rota. O jogador ainda precisa escolher Resistência, Perseguição ou Proteção conforme a situação. Na revanche, a pergunta sobre o cristal verifica se o Guardião consegue recuar antes da chegada da onda e também informa a rota.
+O teste automatizado incluiu entrada e saída do Treino, correção dos blocos, duração e recarga da barreira, bloqueio nas duas rotas e o progresso da coleção. O teste do ritmo e da leitura no celular continua pendente.
 
 ### Progressão das cartas
 
@@ -44,17 +33,6 @@ A cor sinaliza a complexidade do inglês e vem acompanhada de um rótulo, como *
 | Azul-escuro | Condições, perguntas indiretas e perguntas negativas | **If they cross the bridge, raise the shield.** prepara uma reação. **Tell me where the foxes are hiding.** revela uma emboscada. |
 
 As faixas são uma proposta de progressão. Considere também o vocabulário, o tamanho da frase e o contexto. Uma pergunta curta com **can** pode ser mais fácil do que uma afirmação longa. Perguntas negativas pedem um contexto que ensine seu uso, como **Can't the guardian block it?** quando o personagem esperava que o guardião conseguisse bloquear.
-
-### Como avaliar a próxima versão
-
-- Observe se o jogador quer usar **Reconhecimento** pela vantagem tática e se a resposta ajuda a decidir onde posicionar o guardião.
-- Teste se ele consegue corrigir a ordem dos blocos a partir da dica e formular uma pergunta nova na revanche.
-- Teste a montagem por toque e verifique se a câmera lenta dá tempo para pensar durante uma onda.
-- Use os resultados do duelo para ajustar o módulo antes de expandir para novos tempos verbais, perguntas indiretas, perguntas negativas e condições.
-
-## Resultado da integração
-
-O teste automatizado do duelo percorreu a lição e o áudio, a correção da frase, a câmera lenta, o encerramento da montagem em tempo real, as duas rotas, a revanche e a coleção salva. O teste com jogadores no celular ainda precisa avaliar o toque, a leitura e se a informação da carta ajuda a escolher a defesa.
 
 ## Teste isolado — Reconhecimento
 
