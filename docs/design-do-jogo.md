@@ -4,7 +4,7 @@ Este documento reúne a visão geral da versão jogável e o briefing da próxim
 
 ## Versão de referência — A Ponte de Tinta
 
-Segundo o [README do protótipo](https://github.com/paulomiguelmg/DuelLanguage/blob/ca28edafcbb5b99aaba973e3c962dd6c3e48629c/README.md), o duelo é para um jogador, em uma arena ilustrada em 2D, com seis cartas e criaturas animadas por poses. A interface está em português e as ordens são montadas em inglês.
+Na [versão original da Ponte de Tinta](https://github.com/paulomiguelmg/DuelLanguage/commit/9fd13b4ea8d597df66817ede9bf634cac61bd5ab), aberta por `Bridge.tscn`, o duelo é para um jogador, em uma arena ilustrada em 2D, com seis cartas e criaturas animadas por poses. A interface está em português e as ordens são montadas em inglês.
 
 1. O jogador começa com **Invocação** e monta **Summon the guardian**.
 2. O objetivo é proteger o cristal durante três ondas. Cada raposa que chega tira dois pontos de integridade.
@@ -13,7 +13,7 @@ Segundo o [README do protótipo](https://github.com/paulomiguelmg/DuelLanguage/b
 
 ## Briefing da próxima versão — Inglês que muda o duelo
 
-**Status:** direção aprovada para documentação, com detalhes de implementação em aberto.
+**Status:** implementação na `dev`, para teste no duelo original.
 
 Cada carta deve ter um objetivo de inglês e uma vantagem tática que faça sentido para a frase. O jogador aprende uma estrutura em uma situação guiada, usa a estrutura para agir no duelo e volta a usá-la em um contexto novo.
 
@@ -30,6 +30,8 @@ Mantenha **Summon the guardian** na abertura. Antes de uma onda, apresente exemp
 Durante o duelo, a carta **Reconhecimento** permite montar **Can** + **the foxes** + **cross the bridge?**. A resposta revela se a próxima onda pode atravessar a ponte. O jogador decide se vale a pena descobrir a rota antes de posicionar o guardião ou se já tem informação suficiente para agir.
 
 Se o jogador mantiver a ordem da afirmação ao tentar fazer a pergunta, explique em português: “Para fazer esta pergunta, coloque **can** antes de **the foxes**.” Deixe o jogador reorganizar os blocos na câmera lenta. Na revanche, reutilize a carta em uma situação nova com **Can the guardian reach the crystal?**, sem mostrar a frase-modelo. A afirmação e a negação entram na lição como contraste. O efeito de eventuais cartas próprias para essas formas fica em aberto.
+
+Na arena original, **Reconhecimento** é uma carta azul de pergunta, disponível depois da invocação e antes da primeira raposa de cada onda. Uma das três ondas usa a passagem central e as outras duas entram pelos caminhos laterais. A ordem entre elas varia a cada partida. A resposta em inglês e um efeito na arena indicam a rota. O jogador ainda precisa escolher Resistência, Perseguição ou Proteção conforme a situação. Na revanche, a pergunta sobre o cristal verifica se o Guardião consegue recuar antes da chegada da onda e também informa a rota.
 
 ### Progressão das cartas
 
@@ -50,11 +52,15 @@ As faixas são uma proposta de progressão. Considere também o vocabulário, o 
 - Teste a montagem por toque e verifique se a câmera lenta dá tempo para pensar durante uma onda.
 - Use os resultados do duelo para ajustar o módulo antes de expandir para novos tempos verbais, perguntas indiretas, perguntas negativas e condições.
 
+## Resultado da integração
+
+O teste automatizado do duelo percorreu a lição e o áudio, a correção da frase, a câmera lenta, o encerramento da montagem em tempo real, as duas rotas, a revanche e a coleção salva. O teste com jogadores no celular ainda precisa avaliar o toque, a leitura e se a informação da carta ajuda a escolher a defesa.
+
 ## Teste isolado — Reconhecimento
 
 A [cena de teste](../prototipos/reconhecimento/project.godot) demonstra a lição com três exemplos narrados por voz sintética, a montagem por blocos, a correção da ordem e a revelação da rota antes da defesa. Abra o projeto e pressione **F5**. A onda pode vir pela ponte ou pela margem. O jogador pode usar a carta ou posicionar o guardião diretamente. Se proteger o cristal, pode jogar a revanche, que apresenta uma pergunta diferente sem o modelo.
 
-A cena usa uma representação simplificada da arena e testa uma onda por tentativa. A cena, as artes e as regras completas de A Ponte de Tinta ainda precisam ser recuperadas para integrar o módulo. O fluxo passou em verificação automatizada no Godot. A interação por toque e a qualidade da narração ainda precisam de teste com jogadores.
+A cena usa uma representação simplificada da arena e testa uma onda por tentativa. A cena registra o teste da ideia antes da integração com o duelo original. O fluxo passou em verificação automatizada no Godot. A interação por toque e a qualidade da narração ainda precisam de teste com jogadores.
 
 ## Formato para as próximas mudanças grandes
 
