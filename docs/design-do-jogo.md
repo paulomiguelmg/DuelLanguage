@@ -136,3 +136,26 @@ Ao alternar Perseguição e Proteção, o Guardião pode inverter a direção en
 **Revisão — caminhada e retorno ao posto.** A investida fica registrada como experimento anterior. A versão para teste volta ao ataque de contato. A caminhada usa a pose de guarda, com as botas alternando apoio e elevação conforme a distância percorrida. O ciclo acompanha o sentido do deslocamento, inclusive ao recuar de frente para a ameaça, e termina quando o Guardião para.
 
 **Verificação.** No duelo, a fase da passada inverte quando ele anda para trás e as botas param no posto. A preparação do golpe mantém a posição do Guardião. O teste também percorre o impacto nas duas direções, as três ondas e a revanche.
+
+## Estratégia proposta — do treino à revanche
+
+Na Ponte de Tinta, o jogador protege o cristal durante três ondas. O Pátio apresenta Barreira e, depois da primeira vitória, Repulsão. O teste de dois alvos já demonstra que trocar um trecho da frase pode mudar o lugar da muralha. No duelo atual, o jogador escolhe a carta pelo nome e recebe o verbo correspondente durante a montagem. Isso permite praticar a ordem dos blocos. Para observar se o jogador compreendeu o verbo, precisamos dar a ele mais de uma frase possível diante da mesma situação. O teste atual também confirma que Invocação e Perseguição bastam para vencer em uma configuração de rota. Vale testar onde as outras ações passam a ter valor.
+
+### Primeiro experimento para a revanche
+
+1. **Pátio.** Demonstre duas frases com áudio e com o efeito das cartas na arena. *The guardian can block the foxes* ergue uma muralha e detém a passagem. *The guardian can repel the foxes* empurra as raposas de volta. Em um ensaio curto, toque uma das frases sem texto e deixe o jogador escolher a animação correspondente.
+2. **Revanche de uma onda.** Depois do desbloqueio de Repulsão, ofereça um desafio jogável na ponte, com variantes de posição preparadas de antemão. Em uma delas, manter a passagem fechada por alguns segundos dá tempo para o Guardião assumir o posto. Na outra, o grupo já passou da linha e recuperar distância protege o cristal. Uma raposa isolada ainda dá margem para Perseguição. Use a posição das raposas, uma marca no chão e a contagem do objetivo para comunicar a situação sem nomear o verbo.
+3. **Escolha com consequência.** No teste, o mesmo espaço de montagem oferece *The guardian*, *can*, *block the foxes* e *repel the foxes*. O trecho escolhido aciona o poder correspondente, com as regras de duração e alcance do duelo. Uma frase fora de ordem permite edição. Uma frase válida executa seu efeito mesmo quando a decisão falha. O sucesso do encontro depende de manter a linha ou ganhar espaço pelo tempo necessário. Qualquer jogada que cumpra o objetivo conta.
+4. **Outra situação.** Na segunda tentativa, troque a posição ou a ordem de entrada das raposas e retire o modelo. Dê ao jogador a oportunidade de usar a mesma estrutura para uma decisão diferente.
+
+### Como comparar e decidir
+
+Prepare um encontro curto, com a mesma posição inicial, mão e objetivo nas duas versões. Em uma, o jogador escolhe a carta pelo nome atual e monta a frase. Na outra, os dois verbos aparecem no mesmo compositor. Varie a ordem das versões e a posição inicial entre jogadores. Comece com quatro a seis pessoas iniciantes no celular em paisagem. Registre a primeira escolha, a ordem dos blocos, o uso de pista, o tempo até ativar a carta e o resultado na arena. Depois peça que expliquem o efeito e joguem uma situação nova. Use as observações para decidir se vale ampliar o teste. A amostra serve para detectar dificuldades de leitura, montagem e tomada de decisão.
+
+Se uma carta sempre vencer, ajuste a posição inicial, o objetivo ou o tempo disponível. Se os jogadores reconhecerem o verbo na escuta, mas errarem o objetivo, revise os sinais visuais do duelo. Se acertarem pela interface, mas confundirem os verbos na escuta ou na segunda situação, ajuste a demonstração no Pátio e teste de novo. Observe também se os blocos continuam legíveis enquanto a ameaça se aproxima e se a câmera lenta dá tempo suficiente para escolher.
+
+### Escopo de produção
+
+Reaproveite o compositor e a execução de Barreira e Repulsão. A posição inicial das raposas deve ser definida pelo cenário e a frase deve determinar o efeito. Preserve a progressão de desbloqueio. A trilha já registrada segue como referência. Reconhecimento de rotas por meio de perguntas é o próximo candidato depois de validar a escolha entre os dois verbos. Tempos como presente perfeito e passado perfeito ficam para situações em que importa, respectivamente, o efeito de um evento na arena atual ou a ordem dos acontecimentos numa revisão da onda.
+
+A revisão partiu de `eddfc82`, com entrada em `Bridge.tscn`. As 181 verificações automatizadas da versão atual passaram no Godot. O encontro comparativo e os testes com jogadores fazem parte da proposta.
