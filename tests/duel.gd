@@ -40,7 +40,7 @@ func make_barrier_phrase() -> void:
 	press_named(game.composer,"Erguer barreira")
 
 func check_training() -> void:
-	press_named(game.sheet,"Treino")
+	press_named(game.sheet,"Treinar")
 	check(game.lesson_panel != null and not game.playing, "Treino está separado do duelo")
 	press_named(game.lesson_panel,"▶  The guardian can block the foxes.")
 	check(game.lesson_voice.playing, "Treino toca o modelo em inglês")
@@ -60,14 +60,16 @@ func check_training() -> void:
 	press_named(game.composer,"can")
 	press_named(game.composer,"block the foxes.")
 	press_named(game.composer,"Erguer barreira")
+	check(game.drill_foxes.is_empty(), "aguarda o toque para soltar as raposas")
+	press_named(game.drill_controls,"Soltar raposas")
 	check(game.drill_foxes.size()==2 and not game.playing,"duas raposas no treino")
 	press_named(game.drill_controls,"Erguer barreira")
 	game._physics_process(2.5)
 	check(game.arena.barrier.active and game.integrity==6,"treino bloqueia sem dano ao cristal")
 	press_named(game.drill_controls,"Repetir")
-	check(game.drill_foxes.size()==2 and game.barrier_time==0,"repetição limpa o poder")
+	check(game.drill_foxes.is_empty() and game.barrier_time==0,"repetição limpa o poder")
 	press_named(game.drill_controls,"Voltar ao treino")
-	press_named(game.lesson_panel,"Voltar")
+	press_named(game.lesson_panel,"Santuário")
 	check(game.sheet.visible and game.lesson_panel == null, "Treino volta ao menu da Ponte")
 
 func check_battle_barrier() -> void:
@@ -138,7 +140,7 @@ func run() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	check_training()
-	press_named(game.sheet,"Iniciar duelo")
+	press_named(game.sheet,"Duelar")
 	check(game.integrity == 6 and game.wave == 0,"estado inicial")
 	var barrier_card: Button = game.deck[game.BARRIER]
 	var previous_card: Button = game.deck[game.BARRIER-1]
@@ -177,11 +179,21 @@ func run() -> void:
 	check(not game.playing and game.integrity > 0 and game.wave == 2,"perseguição vence as três ondas")
 	check(game.unlocked,"vitória concede Repulsão")
 
-	press_named(game.sheet,"Treino")
-	press_named(game.lesson_panel,"Estudar Repulsão")
+	press_named(game.sheet,"Santuário")
+	press_named(game.sheet,"Treinar")
+	press_named(game.lesson_panel,"Repulsão")
 	press_named(game.lesson_panel,"▶  The guardian can repel the foxes.")
-	press_named(game.lesson_panel,"Voltar")
-	press_named(game.sheet,"Jogar revanche")
+	press_named(game.lesson_panel,"Praticar a carta")
+	for word in game.REPEL_WORDS:
+		press_named(game.composer,word)
+	press_named(game.composer,"Repelir")
+	press_named(game.drill_controls,"Soltar raposas")
+	var crossed_x: float = game.drill_foxes[0].position.x
+	press_named(game.drill_controls,"Repelir")
+	check(crossed_x < game.BARRIER_X and game.drill_foxes[0].position.x > crossed_x, "Repulsão recupera terreno no Pátio")
+	press_named(game.drill_controls,"Voltar ao treino")
+	press_named(game.lesson_panel,"Santuário")
+	press_named(game.sheet,"Duelar")
 	game.bridge_wave = 1
 	cast_card(0)
 	check(game.lesson_panel == null, "a revanche entra direto no duelo")

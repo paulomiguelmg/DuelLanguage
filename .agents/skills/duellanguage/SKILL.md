@@ -11,10 +11,10 @@ Comece pelo protótipo **A Ponte de Tinta**. Em cada mudança, preserve a ligaç
 
 O [README do protótipo](https://github.com/paulomiguelmg/DuelLanguage/blob/ca28edafcbb5b99aaba973e3c962dd6c3e48629c/README.md) documenta uma arena ilustrada em 2D, criaturas animadas por poses e seis cartas com arte própria. A interface está em português, e as ordens são montadas em inglês selecionando cartas. O projeto usa Godot 4.4 ou superior.
 
-- Abra **Iniciar duelo** e use **Invocação** para montar `Summon the guardian`.
+- No Santuário das Palavras, escolha **Duelar** e use **Invocação** para montar `Summon the guardian`.
 - Proteja o cristal durante três ondas. Cada raposa que chega reduz sua integridade em dois pontos.
 - A câmera lenta reduz o ritmo da simulação durante a montagem. Um botão no topo permite alternar para tempo real.
-- A vitória libera `Repel the foxes` para experimentar na revanche e salva a carta no perfil local.
+- A vitória libera a carta Repulsão (*The guardian can repel the foxes*) para experimentar na revanche e salva a carta no perfil local.
 
 ## Estética a aprimorar
 
@@ -25,6 +25,7 @@ O [README do protótipo](https://github.com/paulomiguelmg/DuelLanguage/blob/ca28
 
 ## Mecânica e aprendizado a aprimorar
 
+- A partir de **Treinar**, o Pátio do Guardião permite escolher a carta, ouvir a frase, montá-la e soltar duas raposas para experimentar o poder.
 - Apresente a lição e os exemplos guiados no Treino antes do duelo. No duelo, deixe o jogador aplicar a estrutura por meio da carta correspondente e sentir seu efeito na arena.
 
 - Comece com blocos selecionáveis em inglês. Ensine com ordens curtas, como `Summon the guardian`, e apresente depois ordens mais variadas conforme o jogador ganha cartas. Considere digitação como desafio opcional após validar o fluxo por toque.
