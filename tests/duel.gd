@@ -222,6 +222,50 @@ func check_guardian_hit() -> void:
 		game._physics_process(1.0/60.0)
 	check(game.foes.is_empty() and game.kills == 1,"segundo impacto derrota a raposa e registra uma baixa")
 
+func check_varied_phrases() -> void:
+	press_named(game.sheet,"Treinar")
+	press_named(game.lesson_panel,"Ativar cartas com frases")
+	for word in ["We","study","after school"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Confirmar frase")
+	press_named(game.composer,"Praticar pergunta")
+	for word in ["Can","you","close","the window"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Preparar Repulsão")
+	press_named(game.composer,"Voltar ao Pátio")
+	press_named(game.lesson_panel,"Santuário")
+	press_named(game.sheet,"Revanche de frases · 1 onda")
+	game.deck[0].pressed.emit()
+	for word in ["read","We","at home"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Confirmar frase")
+	check(game.hero == null and game.phrase_blocks.size() == 3,"ordem errada permite corrigir antes de invocar")
+	press_named(game.composer,"read  ×")
+	press_named(game.composer,"We  ×")
+	press_named(game.composer,"at home  ×")
+	for word in ["We","read","at home"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Confirmar frase")
+	check(is_instance_valid(game.hero),"frase cotidiana invoca o Guardião")
+	game.deck[5].pressed.emit()
+	for word in ["Can","you","hold","the bag"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Preparar Repulsão")
+	check(game.repel_charge == game.RepelCharge.READY and game.deck[5].disabled,"Repulsão espera a chegada das raposas")
+	for tick in range(210):
+		game._physics_process(1.0/60)
+	var fox: Node3D = game.foes[0]
+	var before := fox.position.x
+	game.deck[5].pressed.emit()
+	check(fox.position.x > before and game.deck[5].disabled and game.repel_charge == game.RepelCharge.SPENT,"Repulsão é disparada uma vez pelo jogador")
+	cast_card(2)
+	await simulate()
+	check(game.wave == 0 and game.spawned == 4 and not game.playing and game.integrity > 0,"a revanche encerra após uma onda")
+	press_named(game.sheet,"Jogar de novo")
+	game.deck[0].pressed.emit()
+	check(game.phrase_choices.has("on Saturdays"),"a revanche seguinte troca o vocabulário")
+	game.finish(false)
+
 func run() -> void:
 	game = load("res://Bridge.tscn").instantiate()
 	game.save_path = "user://duel-qa-%s.cfg" % OS.get_process_id()
@@ -271,6 +315,7 @@ func run() -> void:
 	await simulate()
 	check(not game.playing and game.integrity > 0 and game.wave == 2,"perseguição vence as três ondas")
 	check(game.unlocked,"vitória concede Repulsão")
+	await check_varied_phrases()
 
 	press_named(game.sheet,"Santuário")
 	press_named(game.sheet,"Treinar")

@@ -1,5 +1,6 @@
 extends Node3D
 
+const PhraseChallenge = preload("res://PhraseChallenge.gd")
 const Stage = preload("res://Arena.gd")
 
 const PAPER := Color("#f6ecd6")
@@ -19,6 +20,12 @@ const GUARD_POST := Vector3(-6.7, 0.18, 0)
 const GUARDIAN_SPEED := 4.9
 const REPEL := 5
 const REPEL_WORDS := ["The guardian", "can", "repel the foxes."]
+enum RepelCharge { EMPTY, READY, SPENT }
+
+var phrase_rematch := false
+var phrase_round := -1
+var repel_charge := RepelCharge.EMPTY
+var varied_exercise: Dictionary = {}
 var lesson_card := BARRIER
 var drill_guardian: Node3D
 var drill_controls: Panel
@@ -210,7 +217,7 @@ func toggle_tempo() -> void:
 	tempo.text = "Frases: câmera lenta" if slow else "Frases: tempo real"
 
 func refresh() -> void:
-	wave_label.text = "ONDA   %d / 3" % (wave+1)
+	wave_label.text = "REVANCHE · 1 ONDA" if phrase_rematch else "ONDA   %d / 3" % (wave+1)
 	health.text = "CRISTAL   %d / 6" % integrity
 	var barrier_card := deck[BARRIER]
 	barrier_card.disabled = not can_cast_barrier()
@@ -233,6 +240,11 @@ func refresh() -> void:
 		deck[i].get_node("Caption").text = extra
 		deck[i].disabled = not playing or lesson_panel != null or locked or cooldowns[i]>0 or (i==0 and hero!=null) or (i!=0 and hero==null)
 		deck[i].get_node("Illustration").modulate = Color("#72717d") if locked else Color.WHITE
+	if phrase_rematch:
+		deck[0].get_node("Caption").text = "Afirmação"
+		deck[REPEL].get_node("Caption").text = ["Pergunta com can","Pronta · toque","Carga usada"][repel_charge]
+		if repel_charge == RepelCharge.SPENT or (repel_charge == RepelCharge.READY and foes.is_empty()):
+			deck[REPEL].disabled = true
 
 func show_sheet(title: String,story: String,cta: String,action: Callable) -> void:
 	sheet = panel(hud,262,153,756,278)
@@ -249,6 +261,7 @@ func show_sheet(title: String,story: String,cta: String,action: Callable) -> voi
 	button(sheet,"Santuário",577,209,154,47,intro)
 
 func intro() -> void:
+	phrase_rematch = false
 	if is_instance_valid(sheet):
 		sheet.hide()
 		sheet.queue_free()
@@ -297,8 +310,18 @@ func intro() -> void:
 		open_target_trial()
 	)
 	trial_button.add_theme_stylebox_override("normal",style(Color("#214846"),MINT))
+	if unlocked:
+		button(sheet,"Revanche de frases · 1 onda",714,608,490,58,start_phrase_rematch)
 
-func start() -> void:
+func start_phrase_rematch() -> void:
+	if not unlocked:
+		return
+	phrase_round += 1
+	start(true)
+
+func start(varied := false) -> void:
+	phrase_rematch = varied
+	repel_charge = RepelCharge.EMPTY
 	incoming.hide()
 	if is_instance_valid(sheet):
 		sheet.hide()
@@ -319,7 +342,7 @@ func start() -> void:
 	bridge_wave = randi_range(0, LIMITS.size()-1)
 	reset_barrier()
 	barrier_cooldown = 0.0
-	spawn_time = 0.8
+	spawn_time = 1.6 if varied else 0.8
 	attack_time = 0
 	attack_target = null
 	guardian_velocity = Vector3.ZERO
@@ -362,7 +385,88 @@ func show_can_lesson(chosen := BARRIER) -> void:
 	if not repel:
 		button(lesson_panel,"Teste: dois alvos",716,444,393,55,open_target_trial)
 	if not unlocked:
-		label(lesson_panel,"Vença o duelo da ponte para conquistar Repulsão.",384,513,725,40,18,GOLD)
+		label(lesson_panel,"Vença para conquistar Repulsão.",384,513,325,40,17,GOLD)
+
+	button(lesson_panel,"Ativar cartas com frases",716,507,393,52,open_phrase_practice)
+
+func open_phrase_practice() -> void:
+	open_varied_composer(0)
+
+func open_varied_composer(chosen: int) -> void:
+	close_composer()
+	if lesson_panel != null:
+		lesson_voice.stop()
+		lesson_panel.hide()
+	card = chosen
+	varied_exercise = PhraseChallenge.exercise(chosen, lesson_panel != null, phrase_round)
+	phrase_choices.clear()
+	for slot in varied_exercise.slots:
+		phrase_choices.append_array(slot)
+	phrase_choices.shuffle()
+	draw_varied_composer()
+
+func draw_varied_composer(feedback := "") -> void:
+	if is_instance_valid(composer):
+		composer.hide()
+		composer.queue_free()
+	var practice := lesson_panel != null
+	composer = panel(hud,218,424 if practice else 8,844,282 if practice else 234)
+	var repel := card == REPEL
+	label(composer,"Repulsão · Pergunta com can" if repel else "Invocação · Afirmação",18,5,630,33,22,SKY)
+	button(composer,"Voltar",715,6,111,39,close_composer)
+	label(composer,varied_exercise.prompt,18,40,790,34,19,PAPER)
+	var count: int = varied_exercise.slots.size()
+	for index in range(count):
+		var picked := index < phrase_blocks.size()
+		var text := phrase_blocks[index] if picked else "_____"
+		if picked and index == count-1:
+			text += str(varied_exercise.punctuation)
+		if picked:
+			text += "  ×"
+		var block := button(composer,text,18+index*202,78,192,44,remove_varied_block.bind(index))
+		block.disabled = not picked
+	for index in range(phrase_choices.size()):
+		var word := phrase_choices[index]
+		var option := button(composer,word,18+index*162,130,153,47,add_varied_block.bind(word))
+		option.disabled = word in phrase_blocks or phrase_blocks.size() == count
+	var confirm := button(composer,"Preparar Repulsão" if repel else "Confirmar frase",623,183,202,43,submit_varied_phrase)
+	confirm.disabled = phrase_blocks.size() != count
+	label(composer,feedback,18,181,590,44,16,MINT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if practice:
+		label(composer,"Modelo: "+str(varied_exercise.model),18,233,790,35,18,PAPER)
+
+func add_varied_block(word: String) -> void:
+	phrase_blocks.append(word)
+	draw_varied_composer()
+
+func remove_varied_block(index: int) -> void:
+	phrase_blocks.remove_at(index)
+	draw_varied_composer()
+
+func submit_varied_phrase() -> void:
+	if not PhraseChallenge.accepts(phrase_blocks, varied_exercise.slots):
+		draw_varied_composer(str(varied_exercise.hint))
+		return
+	var chosen := card
+	var sentence := " ".join(phrase_blocks)+str(varied_exercise.punctuation)
+	if lesson_panel != null:
+		close_composer()
+		lesson_panel.hide()
+		composer = panel(hud,218,447,844,188)
+		label(composer,sentence,20,13,800,45,26,MINT)
+		label(composer,"Frase correta. Esta estrutura ativa a carta.",20,66,790,40,19,PAPER)
+		button(composer,"Voltar ao Pátio",20,123,250,46,close_composer)
+		if chosen == 0:
+			button(composer,"Praticar pergunta",554,123,270,46,open_varied_composer.bind(REPEL))
+		return
+	close_composer()
+	if chosen == REPEL:
+		repel_charge = RepelCharge.READY
+		banner.text = sentence+"  •  Toque em Repulsão quando quiser usá-la."
+		refresh()
+	else:
+		resolve_card(0)
+		banner.text = sentence+"  •  Guardião invocado. Prepare Repulsão."
 
 func open_target_trial() -> void:
 	lesson_voice.stop()
@@ -417,6 +521,15 @@ func select_card(i: int) -> void:
 			open_barrier_composer()
 		return
 	if deck[i].disabled:
+		return
+	if phrase_rematch and i in [0, REPEL]:
+		if i == REPEL and repel_charge == RepelCharge.READY:
+			close_composer()
+			repel_charge = RepelCharge.SPENT
+			resolve_card(REPEL)
+			banner.text = "Repulsão usada. As raposas foram empurradas."
+		else:
+			open_varied_composer(i)
 		return
 	if i == REPEL:
 		open_barrier_composer(REPEL)
@@ -661,9 +774,10 @@ func _physics_process(delta: float) -> void:
 			reset_barrier(true)
 			banner.text = "A Barreira de Tinta se desfez."
 	spawn_time -= dt
-	if spawned<LIMITS[wave] and spawn_time<=0:
+	var wave_limit: int = 4 if phrase_rematch else LIMITS[wave]
+	if spawned<wave_limit and spawn_time<=0:
 		spawn_fox()
-		spawn_time = 2.5-wave*0.32
+		spawn_time = 0.6 if phrase_rematch else 2.5-wave*0.32
 		if wave == 1:
 			incoming.visible = spawned == 1
 			spawn_time = 4.5 if spawned == 1 else 0.55
@@ -745,8 +859,8 @@ func _physics_process(delta: float) -> void:
 		attack_time = SHIELD_INTERVAL
 	arena.pose_guardian(hero,facing,stride,travel/maxf(dt,0.00001)/GUARDIAN_SPEED,step_direction,
 		SHIELD_INTERVAL-attack_time,SHIELD_WINDUP,anim)
-	if spawned==LIMITS[wave] and foes.is_empty():
-		if wave==2:
+	if spawned==wave_limit and foes.is_empty():
+		if phrase_rematch or wave==2:
 			finish(true)
 			return
 		wave += 1
@@ -772,6 +886,10 @@ func finish(won: bool) -> void:
 	reset_barrier()
 	close_composer()
 	refresh()
+	if phrase_rematch:
+		var result := "O cristal resistiu à onda." if won else "As raposas chegaram ao cristal."
+		show_sheet("Revanche de frases",result,"Jogar de novo",start_phrase_rematch)
+		return
 	if won:
 		var first := not unlocked
 		unlocked = true
@@ -782,6 +900,7 @@ func finish(won: bool) -> void:
 		if not persisted:
 			msg += " A coleção ficará disponível nesta sessão."
 		show_sheet("A ponte resistiu",msg,"Jogar revanche",start)
+		button(sheet,"Revanche de frases · 1 onda",238,266,493,52,start_phrase_rematch)
 	else:
 		show_sheet("O cristal se apagou","As raposas atravessaram a defesa. Use Chase para persegui-las ou Guard para defender o cristal.","Tentar novamente",start)
 	banner.text = "%d raposas derrotadas." % kills
