@@ -354,8 +354,17 @@ func show_can_lesson(chosen := BARRIER) -> void:
 	label(lesson_panel,"O Guardião consegue repelir as raposas." if repel else "O Guardião consegue bloquear as raposas.",384,329,725,38,19,PAPER)
 	label(lesson_panel,"Para expressar capacidade, use sujeito + can + verbo na forma base.",384,374,725,60,19,MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button(lesson_panel,"Praticar a carta",384,444,306,55,open_barrier_composer.bind(chosen))
+	if not repel:
+		button(lesson_panel,"Teste: dois alvos",716,444,393,55,open_target_trial)
 	if not unlocked:
 		label(lesson_panel,"Vença o duelo da ponte para conquistar Repulsão.",384,513,725,40,18,GOLD)
+
+func open_target_trial() -> void:
+	lesson_voice.stop()
+	lesson_panel.hide()
+	var trial := preload("res://TargetTrial.gd").new()
+	add_child(trial)
+	trial.begin(self)
 
 func play_lesson_audio() -> void:
 	lesson_voice.stream = preload("res://audio/licao_can/repulsao.wav") if lesson_card == REPEL else BARRIER_VOICE

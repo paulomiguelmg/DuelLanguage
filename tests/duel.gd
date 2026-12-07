@@ -39,6 +39,40 @@ func make_barrier_phrase() -> void:
 	press_named(game.composer,"block the foxes.")
 	press_named(game.composer,"Erguer barreira")
 
+func check_target_trial() -> void:
+	press_named(game.sheet,"Treinar")
+	press_named(game.lesson_panel,"Teste: dois alvos")
+	var trial = game.get_child(-1)
+	check(not game.lesson_panel.visible and trial.guided,"abre ensaio opcional")
+	press_named(trial.controls,"Ouvir modelo")
+	check(game.lesson_voice.playing,"áudio do alvo sorteado")
+	for round_index in range(2):
+		for correct in [false,true]:
+			press_named(trial.controls,"protects")
+			press_named(trial.controls,"The guardian")
+			press_named(trial.controls,"the bridge.")
+			press_named(trial.controls,"Erguer muralha")
+			check(not trial.running and not game.arena.barrier.active,"ordem inválida permite edição")
+			for i in range(3):
+				press_named(trial.controls,"Desfazer")
+			var target: int = trial.mission if correct else 1 - trial.mission
+			for word in ["The guardian","protects",trial.TARGETS[target]]:
+				press_named(trial.controls,word)
+			press_named(trial.controls,"Erguer muralha")
+			check(trial.running and game.arena.barrier.position == game.arena.ground(Vector3(trial.WALL_X[target],0,0)), "a frase posiciona a muralha no alvo escolhido")
+			trial._physics_process(10)
+			var hit: bool = not game.arena.barrier.impacts.is_empty()
+			check(not trial.running and hit == (target == 1 or trial.mission == 0),"raposa só colide com uma muralha à sua frente")
+			if not correct:
+				press_named(trial.controls,"Repetir situação")
+		if round_index == 0:
+			var first: int = trial.mission
+			press_named(trial.controls,"Próximo desafio")
+			check(trial.mission != first and not trial.guided,"novo cenário exige escolher sem modelo")
+	press_named(trial.controls,"Voltar ao Pátio")
+	check(game.lesson_panel.visible and not game.arena.barrier.active,"retorno limpa o teste")
+	press_named(game.lesson_panel,"Santuário")
+
 func check_training() -> void:
 	press_named(game.sheet,"Treinar")
 	check(game.lesson_panel != null and not game.playing, "Treino está separado do duelo")
@@ -139,6 +173,7 @@ func run() -> void:
 	var test_save: String = game.save_path
 	root.add_child(game)
 	game.set_physics_process(false)
+	check_target_trial()
 	check_training()
 	press_named(game.sheet,"Duelar")
 	check(game.integrity == 6 and game.wave == 0,"estado inicial")

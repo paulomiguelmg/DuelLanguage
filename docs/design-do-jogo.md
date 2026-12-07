@@ -104,3 +104,15 @@ Hoje o treino começa pela Barreira e permite estudar Repulsão após a primeira
 **Progresso.** A primeira vitória continua concedendo Repulsão. O avanço na trilha depende de aplicar a estrutura em uma situação nova. Uma etapa concluída pode voltar como desafio curto em outra sessão. O tom de azul ajuda a localizar a dificuldade, acompanhado pelo nome da etapa e pelo objetivo escrito. A posição exata das perguntas negativas na sequência depende de quando o jogador já entende a expectativa que elas expressam.
 
 **Primeiro recorte para testar.** Usar Invocação e Proteção para ensinar ação e alvo, depois Barreira para introduzir *can*. Ao desbloquear Repulsão, apresentar duas situações em ordem variável, com as raposas antes e depois da muralha. Observar se o jogador escolhe *block* ou *repel* de acordo com a posição delas e monta a frase sem modelo. Registrar pedidos de áudio ou pista separadamente da escolha tática. As etapas seguintes são propostas para expansão.
+
+## Experimento proposto — uma Barreira, dois alvos
+
+A trilha do básico ao avançado, as lições de *can*, o desbloqueio de Repulsão e as regras das três ondas continuam como referência de evolução. Este experimento opcional no Pátio usa a mesma arte da arena para comparar duas afirmações no presente simples. O sorteio escolhe a primeira ameaça, e a rodada seguinte apresenta a outra. As frases são escritas à mão. O jogador decide o alvo.
+
+*The guardian protects the bridge* ergue a muralha no meio da ponte. *The guardian protects the crystal* a ergue perto do cristal. Ambas são válidas. Se a missão for impedir a travessia, defender o cristal deixa a raposa passar do meio. Se ela já passou, uma muralha no meio aparece atrás dela. Um erro de ordem permite editar a montagem. Uma decisão tática produz o efeito escolhido. O jogador pode ouvir o modelo no ensaio e experimentar depois uma rodada sem a frase-modelo.
+
+Para o futuro, testar a ligação entre dificuldade linguística, contexto e força da carta. Repulsão pode explorar o presente perfeito em *The fox has crossed the bridge*. Uma possível carta Reversão pode explorar o passado perfeito em *The fox had crossed the bridge before the barrier appeared*. Comparar a escolha de tempos com significado à dificuldade de ordenar mais blocos. Antes de integrar ao duelo, observar se um jogador consegue escolher ponte ou cristal em duas situações diferentes sem ajuda e explicar o que a muralha protegeu.
+
+**Teste disponível no Godot.** No Santuário, abra **Treinar → Barreira de Tinta → Teste: dois alvos**. Ouça o modelo, forme a frase e observe onde a raposa para. Em **Próximo desafio**, a ameaça muda e o modelo de áudio sai. **Repetir situação** permite comparar os dois alvos diante da mesma ameaça. **Voltar ao Pátio** retorna à lição de *can*. O exercício usa a arena de treino e não concede cartas.
+
+A verificação automatizada percorreu os dois cenários com os dois alvos, uma frase fora de ordem, a correção, o áudio e o retorno ao Pátio. A comparação com jogadores em celular permanece para o teste de aprendizagem.
