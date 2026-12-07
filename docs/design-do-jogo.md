@@ -69,3 +69,15 @@ Antes de alterar o jogo, documente o seguinte.
 2. **Proposta e escopo.** Descreva o que muda na prática, com um exemplo de ação, frase e efeito. Identifique as decisões em aberto.
 3. **Objetivo de aprendizado.** Registre a estrutura trabalhada, como ela é apresentada e em que nova situação o jogador pode reaplicá-la.
 4. **Validação.** Defina o que observar no duelo, na revanche e no celular, conforme o escopo. Depois de testar, registre a regra que entrou no jogo e o que o teste mostrou.
+
+## Briefing proposto — Santuário das Palavras e Pátio do Guardião
+
+Hoje o jogador abre a ponte e escolhe o duelo de três ondas ou o treino de uma carta. A proposta dá a cada escolha um lugar no mundo da Deusa das Palavras.
+
+**Tela inicial.** Em uma composição horizontal, o Guardião está junto a um cristal apagado da Deusa. Ao fundo, a ponte iluminada convida ao duelo. Duas ações grandes ficam visíveis desde o primeiro toque: **Duelar** abre a ponte e **Treinar** abre o pátio. O cristal conta a história pela imagem. O jogador pode entrar direto na partida. Essa primeira versão pode reaproveitar a ponte, o cristal e o Guardião.
+
+**Área de treino.** O pátio abre com a Barreira de Tinta selecionada. A carta mostra seu poder e a lição “Expressar capacidade com can”. O jogador ouve *The guardian can block the foxes*, monta a frase em blocos e escolhe quando soltar duas raposas. A câmera enquadra a muralha e a primeira raposa que para diante dela. O cristal está protegido durante o exercício. Há ações para repetir, trocar de carta e voltar ao santuário.
+
+**Segundo exercício.** Antes da primeira vitória, a carta Repulsão aparece como silhueta com a indicação “Conquiste ao vencer o duelo da ponte”. Depois da vitória, o pátio propõe “As raposas passaram da muralha. Faça-as recuar”. O jogador troca *block* por *repel* para resolver o problema. Pode ouvir a frase se precisar. Assim, a mesma estrutura expressa duas capacidades com consequências visíveis.
+
+**Teste no celular.** Entregue o aparelho em modo paisagem a alguém que nunca jogou. Peça que treine a Barreira e entre no duelo. Observe se encontra os dois destinos sem ajuda, se consegue ver a raposa parar enquanto toca nos controles e se escolhe Repulsão para recuperar espaço depois de desbloqueá-la. A posição dos botões e o enquadramento do impacto dependem desse teste.
