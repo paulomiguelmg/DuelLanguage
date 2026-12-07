@@ -116,3 +116,5 @@ Para o futuro, testar a ligação entre dificuldade linguística, contexto e for
 **Teste disponível no Godot.** No Santuário, abra **Treinar → Barreira de Tinta → Teste: dois alvos**. Ouça o modelo, forme a frase e observe onde a raposa para. Em **Próximo desafio**, a ameaça muda e o modelo de áudio sai. **Repetir situação** permite comparar os dois alvos diante da mesma ameaça. **Voltar ao Pátio** retorna à lição de *can*. O exercício usa a arena de treino e não concede cartas.
 
 A verificação automatizada percorreu os dois cenários com os dois alvos, uma frase fora de ordem, a correção, o áudio e o retorno ao Pátio. A comparação com jogadores em celular permanece para o teste de aprendizagem.
+
+**Acesso para teste.** Ao abrir o jogo com F5, o Santuário oferece **Desafio da Barreira: ponte ou cristal?**. Esse botão abre diretamente o exercício das duas afirmações. Na arena de teste, as placas **PONTE** e **CRISTAL** localizam os dois alvos, e a frase escolhida identifica qual deles recebeu a barreira.

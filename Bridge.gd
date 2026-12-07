@@ -292,6 +292,11 @@ func intro() -> void:
 	var duel := button(sheet,"Duelar",714,437,236,65,start)
 	duel.add_theme_stylebox_override("normal",style(Color("#6c482b"),GOLD))
 	button(sheet,"Treinar",968,437,236,65,show_can_lesson)
+	var trial_button := button(sheet,"Desafio da Barreira: ponte ou cristal?",714,526,490,66,func():
+		show_can_lesson()
+		open_target_trial()
+	)
+	trial_button.add_theme_stylebox_override("normal",style(Color("#214846"),MINT))
 
 func start() -> void:
 	incoming.hide()

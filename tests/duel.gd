@@ -40,8 +40,7 @@ func make_barrier_phrase() -> void:
 	press_named(game.composer,"Erguer barreira")
 
 func check_target_trial() -> void:
-	press_named(game.sheet,"Treinar")
-	press_named(game.lesson_panel,"Teste: dois alvos")
+	press_named(game.sheet,"Desafio da Barreira: ponte ou cristal?")
 	var trial = game.get_child(-1)
 	check(not game.lesson_panel.visible and trial.guided,"abre ensaio opcional")
 	press_named(trial.controls,"Ouvir modelo")

@@ -15,6 +15,7 @@ var chosen := -1
 var running := false
 var blocks: Array[String] = []
 var tokens: Array = []
+var markers: Array[Label] = []
 var feedback: Label
 var sentence: Label
 var activate: Button
@@ -40,6 +41,13 @@ func new_round() -> void:
 	running = false
 	fox.position = Vector3(4.5 if mission == 0 else -1.8,0.18,0)
 	controls = game.panel(game.hud,62,395,1156,308)
+	markers.clear()
+	for i in range(WALL_X.size()):
+		var ground: Vector2 = game.arena.ground(Vector3(WALL_X[i],0,0))
+		var marker: Panel = game.panel(controls,int(ground.x-controls.position.x)-102,-210,204,40)
+		var caption: Label = game.label(marker,"PONTE" if i == 0 else "CRISTAL",0,0,204,40,18,game.PAPER)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		markers.append(caption)
 	var task := "Segure a raposa no meio da ponte." if mission == 0 else "Ela passou do meio da ponte. Defenda o cristal."
 	game.label(controls,task,22,10,895,42,25,game.PAPER)
 	game.button(controls,"Voltar ao Pátio",933,12,200,44,leave)
@@ -83,6 +91,8 @@ func cast_wall() -> void:
 	chosen = TARGETS.find(blocks[2])
 	game.lesson_voice.stop()
 	game.arena.set_barrier(WALL_X[chosen],true)
+	markers[chosen].text += " · BARREIRA"
+	markers[chosen].add_theme_color_override("font_color",game.MINT)
 	for child in controls.get_children():
 		if child is Button and child.text != "Voltar ao Pátio":
 			child.hide()
