@@ -159,3 +159,26 @@ Antes de chamar jogadores, verifique duas sequências viáveis por cenário. Com
 Dê acesso à revanche na tela de vitória e reutilize o compositor e a execução de Barreira e Repulsão. A posição inicial das raposas deve ser definida pelo cenário e a frase deve determinar o efeito. Preserve a progressão de desbloqueio. A trilha já registrada segue como referência. Reconhecimento de rotas por meio de perguntas é o próximo candidato depois de validar a escolha entre os dois verbos. Tempos como presente perfeito e passado perfeito ficam para situações em que importa, respectivamente, o efeito de um evento na arena atual ou a ordem dos acontecimentos numa revisão da onda.
 
 A revisão partiu de `eddfc82`, com entrada em `Bridge.tscn`. As 181 verificações automatizadas da versão atual passaram no Godot. O encontro comparativo e os testes com jogadores fazem parte da proposta.
+
+## Proposta — ativar cartas formando frases variadas
+
+Na Ponte de Tinta, o jogador seleciona uma carta e monta a ordem já associada ao poder. A nova proposta dá à carta dois atributos visíveis, o efeito na arena e a estrutura de inglês exigida. A carta escolhida determina o efeito. As palavras disponíveis variam a cada desafio, e qualquer frase prevista pelas regras do exercício que cumpra a estrutura pode liberar o poder. O texto pode vir de situações como escola, casa, transporte ou lazer. Na ficção, montar a frase ativa a carta.
+
+| Carta ou poder | Estrutura | Exemplos que ativariam o mesmo poder |
+| --- | --- | --- |
+| Invocação | Afirmação no presente simples | *I play after school.* ou *We study after school.* |
+| Repulsão | Pergunta de sim ou não com *can* | *Can you open the window?* ou *Can you close the window?* |
+| Poder especial a definir | Pergunta indireta | *Could you tell me where the library is?* Depois, trabalhar uma oração interna negativa, como em *Do you know why the door isn’t open?* |
+| Poder futuro a definir | Presente perfeito para falar de experiência | *I have never tried sushi.* ou *We have never tried sushi.* |
+
+A dificuldade indica a estrutura praticada. A força da carta depende também do alcance, do efeito e da recarga. Use afirmações e perguntas diretas primeiro. Apresente perguntas indiretas simples antes de combinar a estrutura com negação. No Pátio, contraste *Where is the library?* com *Could you tell me where the library is?*. Na montagem, separe *the library* de *is* para o jogador decidir a ordem.
+
+### Primeiro teste jogável proposto
+
+- **Invocação.** Peça uma afirmação sobre algo que acontece depois da aula. Ofereça `I`, `We`, `play`, `study` e `after school`. O jogador escolhe os blocos necessários. Aceite também combinações válidas como *We play after school*. Um erro permite editar só o trecho necessário.
+- **Repulsão.** Peça uma pergunta sobre abrir ou fechar a janela. Ofereça `Can`, `you`, `open`, `close` e `the window`. As duas perguntas corretas carregam Repulsão. Use pontuação automática e dê feedback sobre a posição de *can*. Compare uma montagem em que a carta dispara ao confirmar com a opção de prepará-la e tocar novamente para liberar o poder no momento tático. Comece testando essa segunda opção na janela curta de combate.
+- **Repetição.** Apresente as estruturas no Pátio. Depois use uma situação nova, sem frase-modelo, em uma revanche de uma onda. Comece com uma montagem de cada carta por tentativa para medir o custo no ritmo. Registre erros de ordem, pistas, tempo até o efeito e se o jogador ainda conseguiu agir a tempo. Depois, dê um banco inédito da mesma estrutura para observar aplicação fora do exemplo visto.
+
+O protótipo pode reutilizar o compositor por toque e os efeitos das cartas. Defina os bancos e as combinações aceitas em dados revisados por exercício, incluindo combinações cruzadas naturais. Teste pelo menos duas respostas válidas por item, a correção de ordem sem consumir a carta, o uso único da carga e a troca de vocabulário na revanche. A digitação livre fica como etapa futura, depois de testar a escrita por blocos no celular.
+
+A revanche de *block* e *repel* continua registrada como variante em que o sentido da frase escolhe o efeito. Use-a como referência para comparar a nova variante em situações equivalentes, com composição de tamanho semelhante. Observe em qual o jogador entende melhor o inglês apresentado, consegue usar outra frase e sente que ainda está decidindo durante o duelo.
