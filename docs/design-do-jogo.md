@@ -118,3 +118,9 @@ Para o futuro, testar a ligação entre dificuldade linguística, contexto e for
 A verificação automatizada percorreu os dois cenários com os dois alvos, uma frase fora de ordem, a correção, o áudio e o retorno ao Pátio. A comparação com jogadores em celular permanece para o teste de aprendizagem.
 
 **Acesso para teste.** Ao abrir o jogo com F5, o Santuário oferece **Desafio da Barreira: ponte ou cristal?**. Esse botão abre diretamente o exercício das duas afirmações. Na arena de teste, as placas **PONTE** e **CRISTAL** localizam os dois alvos, e a frase escolhida identifica qual deles recebeu a barreira.
+
+## Movimento do Guardião — ajuste para teste
+
+Ao alternar Perseguição e Proteção, o Guardião pode inverter a direção entre dois quadros. O ajuste propõe frear o deslocamento anterior antes de correr para o novo destino. Durante a corrida, o passo acompanha a distância percorrida. A preparação do escudo deve desembocar no contato com a raposa e em um retorno gradual à postura de guarda. Comparar a mesma perseguição e o retorno ao cristal, verificando também o dano e a conclusão das três ondas.
+
+**Resultado no Godot.** A velocidade agora tem direção. Ao trocar de ordem em corrida, o Guardião perde velocidade antes de voltar. A pose de corrida acompanha o passo com inclinação e elevação a partir dos pés. O avanço do escudo atinge o máximo no instante do impacto. Os testes automáticos verificaram a frenagem, a chegada ao cristal, o acerto na raposa e a conclusão das três ondas.

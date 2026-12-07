@@ -86,18 +86,27 @@ func _process(delta: float) -> void:
 func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, swing: float, windup: float, clock: float) -> void:
 	var sprite := actor.get_node("Art/Sprite") as Sprite2D
 	var step := sin(stride)
-	var lift := absf(step)*3.4*pace
+	var lift := (1.0-cos(2.0*stride))*1.6*pace
 	var reach := 0.0
-	sprite.flip_h = facing < 0
-	sprite.frame = 1 if pace > 0.12 and step > -0.28 else 0
+	var attack_pose := false
 	if swing < windup:
-		reach = -0.7*smoothstep(0.0,windup,swing)
-	elif swing < windup+0.23:
-		reach = 1.0-smoothstep(windup,windup+0.23,swing)
-		sprite.frame = 2
-	sprite.scale = Vector2.ONE*0.43
-	sprite.position = Vector2(facing*(17.0*reach+1.4*step*pace),-204*0.43-lift+sin(clock*2.6)*(1.0-pace))
-	sprite.rotation = facing*(0.045*reach+0.018*step*pace)
+		var progress := swing / windup
+		reach = -0.35*smoothstep(0.0,0.6,progress) + 1.35*smoothstep(0.6,1.0,progress)
+		attack_pose = progress > 0.72
+	elif swing < windup+0.24:
+		reach = 1.0-smoothstep(windup,windup+0.24,swing)
+		attack_pose = reach > 0.24
+	sprite.flip_h = facing < 0
+	# Keep one running silhouette across the stride. The planted foot sets the pivot.
+	var running_pose := pace > (0.16 if sprite.frame == 1 else 0.36)
+	sprite.frame = 2 if attack_pose else (1 if running_pose else 0)
+	var breathe := sin(clock*2.6)*(1.0-pace)
+	var stretch := (0.012*cos(2.0*stride)*pace + 0.003*breathe)
+	sprite.scale = Vector2(1.0-stretch,1.0+stretch)*0.43
+	sprite.rotation = facing*(0.045*reach + (0.026+0.018*step)*pace)
+	var foot_offset := Vector2(0,204*sprite.scale.y).rotated(sprite.rotation)
+	sprite.position = Vector2(facing*(14.0*reach+2.5*step*pace),-lift) - foot_offset
+
 
 func shield_impact(fox: Node3D, facing: float, defeated: bool) -> void:
 	var sprite := fox.get_node("Art/Sprite") as Sprite2D

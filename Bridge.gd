@@ -62,7 +62,7 @@ var spawned := 0
 var integrity := 6
 var kills := 0
 var spawn_time := 0.0
-var guardian_speed := 0.0
+var guardian_velocity := Vector3.ZERO
 var stride := 0.0
 var facing := 1.0
 const SHIELD_RANGE := 1.35
@@ -322,7 +322,7 @@ func start() -> void:
 	spawn_time = 0.8
 	attack_time = 0
 	attack_target = null
-	guardian_speed = 0.0
+	guardian_velocity = Vector3.ZERO
 	stride = 0.0
 	facing = 1.0
 	stance = 3
@@ -707,15 +707,23 @@ func _physics_process(delta: float) -> void:
 		dest = target.position - Vector3(0.95,0,0)
 	if attack_target != null:
 		dest = hero.position
-	var distance := hero.position.distance_to(dest)
-	var desired_speed := minf(GUARDIAN_SPEED, sqrt(2.0*30.0*distance))
-	guardian_speed = move_toward(guardian_speed,desired_speed,dt*30.0)
 	var previous := hero.position
-	hero.position = previous.move_toward(dest,dt*guardian_speed)
+	var offset := dest - previous
+	var acceleration := 26.0
+	var desired_speed := minf(GUARDIAN_SPEED,sqrt(2.0*acceleration*offset.length()))
+	guardian_velocity = guardian_velocity.move_toward(offset.normalized()*desired_speed,dt*acceleration)
+	var movement := guardian_velocity*dt
+	if attack_target != null or (offset.length_squared() <= movement.dot(offset)):
+		hero.position = dest
+		guardian_velocity = Vector3.ZERO
+	else:
+		hero.position += movement
 	var travel := previous.distance_to(hero.position)
-	stride += travel*TAU/1.65
-	var look_x := target.position.x-hero.position.x if target != null else dest.x-previous.x
-	if attack_target == null and absf(look_x)>0.08:
+	stride += travel*TAU/2.65
+	var look_x := guardian_velocity.x
+	if target != null and hero.position.distance_to(target.position) < SHIELD_RANGE+0.25:
+		look_x = target.position.x-hero.position.x
+	if attack_target == null and absf(look_x)>0.12:
 		facing = signf(look_x)
 	attack_time = maxf(0.0,attack_time-dt)
 	if attack_target != null and attack_time <= SHIELD_INTERVAL-SHIELD_WINDUP:

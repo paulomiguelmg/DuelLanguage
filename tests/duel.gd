@@ -142,6 +142,23 @@ func check_battle_barrier() -> void:
 	game.start()
 	check(not game.arena.barrier.visible and game.barrier_cooldown == 0.0 and game.foes.is_empty(), "reiniciar limpa a barreira e a recarga")
 
+func check_guardian_turn() -> void:
+	game.start()
+	cast_card(0)
+	game.spawn_time = 99
+	for i in range(12):
+		game._physics_process(1.0/60.0)
+	var approach: float = game.guardian_velocity.x
+	game.resolve_card(1)
+	game._physics_process(1.0/60.0)
+	check(approach > game.guardian_velocity.x and game.guardian_velocity.x > 0,"trocar de ordem freia a corrida antes da volta")
+	for i in range(30):
+		game._physics_process(1.0/60.0)
+	check(game.guardian_velocity.x < 0 and game.facing < 0,"Guardião vira e corre para o cristal")
+	for i in range(150):
+		game._physics_process(1.0/60.0)
+	check(game.hero.position.is_equal_approx(game.GUARD_POST) and game.guardian_velocity.is_zero_approx(),"Guardião para no posto de defesa")
+
 func check_guardian_hit() -> void:
 	game.start()
 	game.bridge_wave = 0
@@ -190,6 +207,7 @@ func run() -> void:
 	game.bridge_wave = 0
 	cast_card(0)
 	check_battle_barrier()
+	check_guardian_turn()
 	check_guardian_hit()
 	game.start()
 	game.bridge_wave = 0
