@@ -704,7 +704,8 @@ func _physics_process(delta: float) -> void:
 	var dest := home
 	if target != null:
 		# Keep the shield in contact with the enemy instead of walking through its sprite.
-		dest = target.position - Vector3(0.95,0,0)
+		var side := signf(target.position.x-hero.position.x)
+		dest = target.position - Vector3(0.95*(facing if is_zero_approx(side) else side),0,0)
 	if attack_target != null:
 		dest = hero.position
 	var previous := hero.position
@@ -723,7 +724,8 @@ func _physics_process(delta: float) -> void:
 	var look_x := guardian_velocity.x
 	if target != null and hero.position.distance_to(target.position) < SHIELD_RANGE+0.25:
 		look_x = target.position.x-hero.position.x
-	if attack_target == null and absf(look_x)>0.12:
+	var swing_finished := SHIELD_INTERVAL-attack_time >= SHIELD_WINDUP+Stage.SHIELD_RECOVERY
+	if swing_finished and absf(look_x)>0.12:
 		facing = signf(look_x)
 	attack_time = maxf(0.0,attack_time-dt)
 	if attack_target != null and attack_time <= SHIELD_INTERVAL-SHIELD_WINDUP:
@@ -731,6 +733,9 @@ func _physics_process(delta: float) -> void:
 			shield_hit(attack_target)
 		attack_target = null
 	if target != null and foes.has(target) and attack_time <= 0.0 and hero.position.distance_to(target.position) < SHIELD_RANGE:
+		var target_dx := target.position.x-hero.position.x
+		if not is_zero_approx(target_dx):
+			facing = signf(target_dx)
 		attack_target = target
 		attack_time = SHIELD_INTERVAL
 	arena.pose_guardian(hero,facing,stride,travel/maxf(dt,0.00001)/GUARDIAN_SPEED,

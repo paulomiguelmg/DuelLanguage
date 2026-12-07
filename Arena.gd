@@ -1,5 +1,6 @@
 extends Node3D
 
+const SHIELD_RECOVERY := 0.24
 const JADE := Color("#67ffe5")
 const GOLD := Color("#ffce73")
 const ACTORS := preload("res://art/atores.png")
@@ -93,8 +94,8 @@ func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, swi
 		var progress := swing / windup
 		reach = -0.35*smoothstep(0.0,0.6,progress) + 1.35*smoothstep(0.6,1.0,progress)
 		attack_pose = progress > 0.72
-	elif swing < windup+0.24:
-		reach = 1.0-smoothstep(windup,windup+0.24,swing)
+	elif swing < windup+SHIELD_RECOVERY:
+		reach = 1.0-smoothstep(windup,windup+SHIELD_RECOVERY,swing)
 		attack_pose = reach > 0.24
 	sprite.flip_h = facing < 0
 	# Keep one running silhouette across the stride. The planted foot sets the pivot.

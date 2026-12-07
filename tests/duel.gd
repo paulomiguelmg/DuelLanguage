@@ -159,6 +159,27 @@ func check_guardian_turn() -> void:
 		game._physics_process(1.0/60.0)
 	check(game.hero.position.is_equal_approx(game.GUARD_POST) and game.guardian_velocity.is_zero_approx(),"Guardião para no posto de defesa")
 
+func check_shield_facing(side: float) -> void:
+	game.start()
+	cast_card(0)
+	game.resolve_card(2)
+	game.spawn_time = 99.0
+	game.spawn_fox()
+	var fox: Node3D = game.foes[0]
+	fox.position = game.hero.position + Vector3(side,0,0)
+	fox.set_meta("hp",1)
+	game.facing = -side
+	game._physics_process(1.0/60.0)
+	var sprite: Sprite2D = game.hero.get_node("Art/Sprite")
+	check(game.attack_target == fox and sprite.flip_h == (side < 0),"escudo aponta para a raposa ao iniciar")
+	# The next order points away from the hit as soon as the fox disappears.
+	game.resolve_card(1 if side > 0 else 3)
+	var kept_direction := true
+	for tick in range(20):
+		game._physics_process(1.0/60.0)
+		kept_direction = kept_direction and sprite.flip_h == (side < 0)
+	check(game.kills == 1 and kept_direction,"mantém o escudo voltado ao impacto até recolher")
+
 func check_guardian_hit() -> void:
 	game.start()
 	game.bridge_wave = 0
@@ -208,6 +229,8 @@ func run() -> void:
 	cast_card(0)
 	check_battle_barrier()
 	check_guardian_turn()
+	check_shield_facing(1.0)
+	check_shield_facing(-1.0)
 	check_guardian_hit()
 	game.start()
 	game.bridge_wave = 0
