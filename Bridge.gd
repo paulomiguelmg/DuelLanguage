@@ -721,21 +721,23 @@ func _physics_process(delta: float) -> void:
 		hero.position += movement
 	var travel := previous.distance_to(hero.position)
 	stride += travel*TAU/2.65
-	var look_x := guardian_velocity.x
-	if target != null and hero.position.distance_to(target.position) < SHIELD_RANGE+0.25:
-		look_x = target.position.x-hero.position.x
+	# Footwork follows the order. The shield follows the enemy, even while backing up.
+	var threat := target
+	if threat == null:
+		for fox in foes:
+			if threat == null or fox.position.x < threat.position.x:
+				threat = fox
 	var swing_finished := SHIELD_INTERVAL-attack_time >= SHIELD_WINDUP+Stage.SHIELD_RECOVERY
-	if swing_finished and absf(look_x)>0.12:
-		facing = signf(look_x)
+	if swing_finished and threat != null:
+		var separation := threat.position.x-hero.position.x
+		if absf(separation) > 0.12:
+			facing = signf(separation)
 	attack_time = maxf(0.0,attack_time-dt)
 	if attack_target != null and attack_time <= SHIELD_INTERVAL-SHIELD_WINDUP:
 		if foes.has(attack_target) and hero.position.distance_to(attack_target.position) <= SHIELD_RANGE+0.25:
 			shield_hit(attack_target)
 		attack_target = null
 	if target != null and foes.has(target) and attack_time <= 0.0 and hero.position.distance_to(target.position) < SHIELD_RANGE:
-		var target_dx := target.position.x-hero.position.x
-		if not is_zero_approx(target_dx):
-			facing = signf(target_dx)
 		attack_target = target
 		attack_time = SHIELD_INTERVAL
 	arena.pose_guardian(hero,facing,stride,travel/maxf(dt,0.00001)/GUARDIAN_SPEED,

@@ -154,10 +154,19 @@ func check_guardian_turn() -> void:
 	check(approach > game.guardian_velocity.x and game.guardian_velocity.x > 0,"trocar de ordem freia a corrida antes da volta")
 	for i in range(30):
 		game._physics_process(1.0/60.0)
-	check(game.guardian_velocity.x < 0 and game.facing < 0,"Guardião vira e corre para o cristal")
+	check(game.guardian_velocity.x < 0 and game.facing > 0,"Guardião recua para o cristal mantendo o escudo para a ponte")
 	for i in range(150):
 		game._physics_process(1.0/60.0)
 	check(game.hero.position.is_equal_approx(game.GUARD_POST) and game.guardian_velocity.is_zero_approx(),"Guardião para no posto de defesa")
+	game.spawn_fox()
+	var fox: Node3D = game.foes[0]
+	# Use a distant lane so the fox can cross without starting a shield hit.
+	fox.position = game.hero.position + Vector3(0.45,0,5.0)
+	var sprite: Sprite2D = game.hero.get_node("Art/Sprite")
+	game._physics_process(0.15)
+	check(not sprite.flip_h and fox.position.x > game.hero.position.x,"mantém a frente enquanto a raposa se aproxima")
+	game._physics_process(0.5)
+	check(sprite.flip_h and fox.position.x < game.hero.position.x,"vira o escudo quando a raposa passa pelo Guardião")
 
 func check_shield_facing(side: float) -> void:
 	game.start()
