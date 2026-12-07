@@ -88,6 +88,8 @@ O teste automatizado percorreu os dois exercícios, a defesa da ponte, a vitóri
 
 ## Proposta de trilha de inglês no Pátio
 
+O [briefing curricular](trilha-de-ingles.md) detalha os objetivos por faixa, os bancos de frases, a revisão entre sessões e a próxima unidade para o modo experimental.
+
 Hoje o treino começa pela Barreira e permite estudar Repulsão após a primeira vitória. A proposta é abrir o Pátio com **Continuar a trilha** e **Praticar uma carta**. O primeiro caminho sugere o próximo desafio. O segundo atende quem acabou de ganhar uma carta ou quer testar um poder antes da revanche. Cada capítulo ensina o jogador a fazer algo que antes dependia de adivinhação ou ajuda.
 
 | Etapa | O que o jogador aprende | Situação proposta |
