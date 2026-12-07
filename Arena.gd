@@ -92,8 +92,8 @@ func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, swi
 	var attack_pose := false
 	if swing < windup:
 		var progress := swing / windup
-		reach = -0.35*smoothstep(0.0,0.6,progress) + 1.35*smoothstep(0.6,1.0,progress)
-		attack_pose = progress > 0.72
+		reach = -0.62*smoothstep(0.0,0.41,progress) + 1.62*smoothstep(0.41,1.0,progress)
+		attack_pose = progress > 0.48
 	elif swing < windup+SHIELD_RECOVERY:
 		reach = 1.0-smoothstep(windup,windup+SHIELD_RECOVERY,swing)
 		attack_pose = reach > 0.24
@@ -102,7 +102,7 @@ func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, swi
 	var running_pose := pace > (0.16 if sprite.frame == 1 else 0.36)
 	sprite.frame = 2 if attack_pose else (1 if running_pose else 0)
 	var breathe := sin(clock*2.6)*(1.0-pace)
-	var stretch := (0.012*cos(2.0*stride)*pace + 0.003*breathe)
+	var stretch := 0.012*cos(2.0*stride)*pace + 0.003*breathe + 0.07*minf(0.0,reach)
 	sprite.scale = Vector2(1.0-stretch,1.0+stretch)*0.43
 	sprite.rotation = facing*(0.045*reach + (0.026+0.018*step)*pace)
 	var foot_offset := Vector2(0,204*sprite.scale.y).rotated(sprite.rotation)

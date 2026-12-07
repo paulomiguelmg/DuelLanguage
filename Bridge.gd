@@ -66,10 +66,15 @@ var guardian_velocity := Vector3.ZERO
 var stride := 0.0
 var facing := 1.0
 const SHIELD_RANGE := 1.35
-const SHIELD_WINDUP := 0.12
+const DASH_START_RANGE := 2.35
+const DASH_DISTANCE := 1.25
+const DASH_PLANT := 0.085
+const SHIELD_WINDUP := 0.205
 const SHIELD_INTERVAL := 0.66
 const HIT_PUSH_SPEED := 9.0
 const HIT_PUSH_DECELERATION := 50.0
+var dash_origin := Vector3.ZERO
+var dash_delta := Vector3.ZERO
 var attack_target: Node3D
 var attack_time := 0.0
 var cooldowns := [0.0,0.0,0.0,0.0,0.0,0.0]
@@ -733,11 +738,24 @@ func _physics_process(delta: float) -> void:
 		if absf(separation) > 0.12:
 			facing = signf(separation)
 	attack_time = maxf(0.0,attack_time-dt)
+	if attack_target != null and foes.has(attack_target):
+		var elapsed := SHIELD_INTERVAL-attack_time
+		var progress := smoothstep(DASH_PLANT,SHIELD_WINDUP,elapsed)
+		var step := dash_origin + dash_delta*progress - hero.position
+		var gap := attack_target.position-hero.position
+		var room := maxf(0.0,gap.dot(dash_delta.normalized())-0.72)
+		hero.position += step.limit_length(room)
 	if attack_target != null and attack_time <= SHIELD_INTERVAL-SHIELD_WINDUP:
-		if foes.has(attack_target) and hero.position.distance_to(attack_target.position) <= SHIELD_RANGE+0.25:
-			shield_hit(attack_target)
+		if foes.has(attack_target):
+			var contact := attack_target.position-hero.position
+			if contact.x*facing >= -0.12 and contact.length() <= SHIELD_RANGE+0.25:
+				shield_hit(attack_target)
 		attack_target = null
-	if target != null and foes.has(target) and attack_time <= 0.0 and hero.position.distance_to(target.position) < SHIELD_RANGE:
+	if target != null and foes.has(target) and attack_time <= 0.0 and hero.position.distance_to(target.position) < DASH_START_RANGE:
+		var gap := target.position-hero.position
+		dash_origin = hero.position
+		dash_delta = gap.normalized()*clampf(gap.length()-0.72,0.0,DASH_DISTANCE)
+		guardian_velocity = Vector3.ZERO
 		attack_target = target
 		attack_time = SHIELD_INTERVAL
 	arena.pose_guardian(hero,facing,stride,travel/maxf(dt,0.00001)/GUARDIAN_SPEED,
