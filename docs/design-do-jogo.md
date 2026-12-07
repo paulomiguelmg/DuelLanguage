@@ -194,3 +194,9 @@ O Santuário ganha um acesso ao **Mapa da jornada**. A primeira rota reaproveita
 Os destinos futuros aparecem no caminho. **Margem do Rio** abre espaço para hábitos e negações. **Posto de Vigia** trabalha perguntas para descobrir rotas. **Portão do Santuário** prepara condições e decisões com mais de um poder. A [trilha de inglês](trilha-de-ingles.md) orientará a divisão desses destinos em fases. O mapa registra a conclusão das atividades do jogo. Para avaliar aprendizagem, o piloto ainda precisa observar a formulação sem modelo em uma situação inédita.
 
 A validação percorre perfil novo, retorno ao mapa, derrota e vitória, perfil antigo e reabertura do jogo. Os destinos futuros só mostram o objetivo planejado.
+
+### Campanha começa no mapa
+
+A abertura leva à posição do Guardião na rota. O Pátio abre a Ponte, e a vitória na Ponte abre a Revanche. Ao concluir uma fase da campanha, o jogo retorna ao mapa e destaca a próxima. Em caso de derrota, o mapa mantém a fase selecionada para tentar de novo. É possível revisitar as fases concluídas. **Modos de jogo** dá acesso ao duelo livre, ao treino e aos desafios avulsos.
+
+A referência de progressão é uma sequência de fases com objetivos próprios e repetição rápida. O DuelLanguage aplica esse formato à defesa do cristal e à montagem de frases. [Level Devil no Steam](https://store.steampowered.com/app/3242750/Level_Devil/)

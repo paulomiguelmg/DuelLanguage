@@ -15,12 +15,14 @@ var title: Label
 var description: Label
 var action: Button
 
-func build(bridge) -> void:
+func build(bridge, notice: String, selected: int) -> void:
 	game = bridge
 	statuses = [game.journey_practiced, game.unlocked, game.journey_rematch_won]
 	add_theme_stylebox_override("panel",game.style(Color("#132334d9"),game.GOLD))
 	game.label(self,"Mapa da jornada",34,16,650,66,40,game.PAPER)
-	game.button(self,"Santuário",956,28,224,46,game.intro)
+	game.button(self,"Modos de jogo",956,28,224,46,game.intro)
+	if not notice.is_empty():
+		game.label(self,notice,36,80,890,39,19,game.MINT)
 	var path := Line2D.new()
 	var points := PackedVector2Array()
 	for stop in STOPS:
@@ -58,10 +60,10 @@ func build(bridge) -> void:
 	description = game.label(info,"",22,67,792,83,21,game.PAPER)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	action = game.button(info,"",836,56,280,65,Callable())
-	select_stop(current)
+	select_stop(current if selected < 0 else selected)
 
 func can_play(index: int) -> bool:
-	return index < 2 or (index == 2 and statuses[1])
+	return index == 0 or (index == 1 and (statuses[0] or statuses[1])) or (index == 2 and statuses[1])
 
 func select_stop(index: int) -> void:
 	title.text = STOPS[index][0]
@@ -76,10 +78,10 @@ func select_stop(index: int) -> void:
 			action.text = "Praticar no Pátio"
 			action.pressed.connect(game.open_journey_practice)
 		1:
-			action.text = "Duelar na ponte"
-			action.pressed.connect(game.start)
+			action.text = "Duelar na ponte" if can_play(index) else "Conclua o Pátio"
+			action.pressed.connect(game.start_journey_battle.bind(false))
 		2:
 			action.text = "Enfrentar a revanche" if can_play(index) else "Vença a Ponte de Tinta"
-			action.pressed.connect(game.start_phrase_rematch)
+			action.pressed.connect(game.start_journey_battle.bind(true))
 		_:
 			action.text = "Fase futura"
