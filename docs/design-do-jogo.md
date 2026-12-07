@@ -85,3 +85,22 @@ Hoje o jogador abre a ponte e escolhe o duelo de três ondas ou o treino de uma 
 **Versão implementada para teste.** A cena inicial continua sendo `Bridge.tscn`. O Santuário abre com o Guardião ao lado do cristal escurecido. No Pátio, montar a frase prepara o poder. **Soltar raposas** inicia o exercício, e a ativação fica a cargo do jogador. No desafio de Repulsão, as raposas começam do lado do cristal. **Repetir** prepara uma nova tentativa. Ao terminar um duelo, é possível jogar de novo, treinar ou voltar ao Santuário.
 
 O teste automatizado percorreu os dois exercícios, a defesa da ponte, a vitória e o carregamento da carta desbloqueada. As duas telas foram conferidas em uma janela de 800 × 450. A leitura, o conforto dos botões por toque e a compreensão do objetivo ainda precisam de teste em aparelho físico.
+
+## Proposta de trilha de inglês no Pátio
+
+Hoje o treino começa pela Barreira e permite estudar Repulsão após a primeira vitória. A proposta é abrir o Pátio com **Continuar a trilha** e **Praticar uma carta**. O primeiro caminho sugere o próximo desafio. O segundo atende quem acabou de ganhar uma carta ou quer testar um poder antes da revanche. Cada capítulo ensina o jogador a fazer algo que antes dependia de adivinhação ou ajuda.
+
+| Etapa | O que o jogador aprende | Situação proposta |
+| --- | --- | --- |
+| Básico · Dar uma ordem | Reconhecer alvo e ação. Usar o imperativo. | Ouve *Guard the crystal*, identifica o cristal e vê o Guardião recuar até ele. Depois escolhe entre proteger e perseguir conforme a posição da raposa. |
+| Básico · Dizer o que é possível | Formar afirmações e negações com *can* e *can’t*. | A Barreira usa *The guardian can block the foxes*. Para introduzir a negação, uma futura carta de selo impede uma ação da raposa com *The fox can’t cross the bridge*. |
+| Básico a intermediário · Descobrir uma rota | Fazer perguntas de sim ou não e com *where*. | *Can the fox cross the river?* revela uma capacidade. *Where is the fox going?* revela o destino da batedora. A resposta orienta onde posicionar o Guardião. |
+| Intermediário · Ler a próxima onda | Distinguir uma rotina, algo em curso, um evento passado e uma previsão. | O relatório do batedor mostra *The fox crossed the bridge* ou *The fox is crossing the bridge*. O jogador escolhe entre defender o cristal e interceptar na ponte. Em outra rodada, *The foxes will return* permite preparar o reforço. |
+| Intermediário · Preparar uma reação | Ligar condição e consequência. | *If the fox crosses the bridge, raise the barrier* programa uma defesa contra o restante da onda. Mudar o gatilho muda quando o poder dispara. |
+| Avançado · Investigar e rever decisões | Usar perguntas negativas para conferir expectativas, perguntas indiretas para investigar e hipóteses sobre o passado para analisar uma derrota. | Uma marca contradiz a rota prevista. *Didn't the fox cross the bridge?* confere a suspeita. *Find out where the fox went* envia o batedor atrás do destino real. No replay, *If we had guarded the crystal, we could have stopped the fox* permite testar a hipótese na mesma onda. |
+
+**Ritmo da lição.** Primeiro o jogador ouve uma frase e vê sua consequência. Depois monta os blocos com ajuda. Por fim, recebe uma situação diferente e escolhe a frase pelo efeito desejado. Uma ordem correta que resolve outro problema deve produzir seu próprio efeito. O Pátio permite observar a consequência, tentar de novo ou pedir uma pista. No duelo, a carta conserva a mesma relação entre frase e poder.
+
+**Progresso.** A primeira vitória continua concedendo Repulsão. O avanço na trilha depende de aplicar a estrutura em uma situação nova. Uma etapa concluída pode voltar como desafio curto em outra sessão. O tom de azul ajuda a localizar a dificuldade, acompanhado pelo nome da etapa e pelo objetivo escrito. A posição exata das perguntas negativas na sequência depende de quando o jogador já entende a expectativa que elas expressam.
+
+**Primeiro recorte para testar.** Usar Invocação e Proteção para ensinar ação e alvo, depois Barreira para introduzir *can*. Ao desbloquear Repulsão, apresentar duas situações em ordem variável, com as raposas antes e depois da muralha. Observar se o jogador escolhe *block* ou *repel* de acordo com a posição delas e monta a frase sem modelo. Registrar pedidos de áudio ou pista separadamente da escolha tática. As etapas seguintes são propostas para expansão.
