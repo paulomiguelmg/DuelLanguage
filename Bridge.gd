@@ -31,6 +31,8 @@ var drill_guardian: Node3D
 var drill_controls: Panel
 var drill_foxes: Array[Node3D] = []
 var incoming := Node2D.new()
+var journey_practiced := false
+var journey_rematch_won := false
 var save_path := "user://duel.cfg"
 # name, English verb, English target, local effect
 const CARDS := [
@@ -112,6 +114,8 @@ func _ready() -> void:
 	var save := ConfigFile.new()
 	if save.load(save_path) == OK:
 		unlocked = save.get_value("collection","repel",false)
+		journey_practiced = save.get_value("journey","patio",false)
+		journey_rematch_won = save.get_value("journey","phrase_rematch",false)
 	build_hud()
 	intro()
 
@@ -150,7 +154,8 @@ func button(parent: Control,words: String,x: int,y: int,w: int,h: int,action: Ca
 	b.add_theme_stylebox_override("hover",style(Color("#285052"),MINT))
 	b.add_theme_stylebox_override("pressed",style(Color("#305e62"),GOLD))
 	b.add_theme_stylebox_override("disabled",style(Color("#202c40"),Color("#39485a")))
-	b.pressed.connect(action)
+	if action.is_valid():
+		b.pressed.connect(action)
 	place(parent,b,x,y,w,h)
 	return b
 
@@ -259,6 +264,7 @@ func show_sheet(title: String,story: String,cta: String,action: Callable) -> voi
 		show_can_lesson()
 	)
 	button(sheet,"Santuário",577,209,154,47,intro)
+	button(sheet,"Mapa",590,13,141,40,show_journey_map)
 
 func intro() -> void:
 	phrase_rematch = false
@@ -310,8 +316,32 @@ func intro() -> void:
 		open_target_trial()
 	)
 	trial_button.add_theme_stylebox_override("normal",style(Color("#214846"),MINT))
+	button(sheet,"Mapa da jornada",714,608,236 if unlocked else 490,58,show_journey_map)
 	if unlocked:
-		button(sheet,"Revanche de frases · 1 onda",714,608,490,58,start_phrase_rematch)
+		button(sheet,"Revanche de frases · 1 onda",968,608,236,58,start_phrase_rematch)
+
+func show_journey_map() -> void:
+	intro()
+	sheet.hide()
+	sheet.queue_free()
+	var journey := preload("res://JourneyMap.gd").new()
+	sheet = journey
+	place(hud,journey,34,48,1212,624)
+	journey.build(self)
+
+func open_journey_practice() -> void:
+	show_can_lesson()
+	open_phrase_practice()
+
+func save_profile() -> bool:
+	var save := ConfigFile.new()
+	var loaded := save.load(save_path)
+	if loaded != OK and loaded != ERR_FILE_NOT_FOUND:
+		return false
+	save.set_value("collection","repel",unlocked)
+	save.set_value("journey","patio",journey_practiced)
+	save.set_value("journey","phrase_rematch",journey_rematch_won)
+	return save.save(save_path) == OK
 
 func start_phrase_rematch() -> void:
 	if not unlocked:
@@ -450,6 +480,9 @@ func submit_varied_phrase() -> void:
 	var chosen := card
 	var sentence := " ".join(phrase_blocks)+str(varied_exercise.punctuation)
 	if lesson_panel != null:
+		if chosen == REPEL and not journey_practiced:
+			journey_practiced = true
+			save_profile()
 		close_composer()
 		lesson_panel.hide()
 		composer = panel(hud,218,447,844,188)
@@ -489,6 +522,8 @@ func close_lesson() -> void:
 	lesson_voice.stop()
 	if is_instance_valid(sheet):
 		sheet.show()
+		if sheet.get_script() == preload("res://JourneyMap.gd"):
+			show_journey_map()
 
 func can_cast_barrier() -> bool:
 	return playing and is_instance_valid(hero) and barrier_cooldown <= 0.0
@@ -887,15 +922,16 @@ func finish(won: bool) -> void:
 	close_composer()
 	refresh()
 	if phrase_rematch:
+		if won:
+			journey_rematch_won = true
+			save_profile()
 		var result := "O cristal resistiu à onda." if won else "As raposas chegaram ao cristal."
 		show_sheet("Revanche de frases",result,"Jogar de novo",start_phrase_rematch)
 		return
 	if won:
 		var first := not unlocked
 		unlocked = true
-		var save := ConfigFile.new()
-		save.set_value("collection","repel",true)
-		var persisted := save.save(save_path)==OK
+		var persisted := save_profile()
 		var msg := "Carta conquistada: Repulsão. Experimente repel no Treino e na revanche." if first else "O cristal resistiu às três ondas. Sua carta Repulsão continua disponível."
 		if not persisted:
 			msg += " A coleção ficará disponível nesta sessão."

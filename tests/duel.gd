@@ -223,8 +223,10 @@ func check_guardian_hit() -> void:
 	check(game.foes.is_empty() and game.kills == 1,"segundo impacto derrota a raposa e registra uma baixa")
 
 func check_varied_phrases() -> void:
-	press_named(game.sheet,"Treinar")
-	press_named(game.lesson_panel,"Ativar cartas com frases")
+	press_named(game.sheet,"Santuário")
+	press_named(game.sheet,"Mapa da jornada")
+	press_named(game.sheet,"1")
+	game.sheet.action.pressed.emit()
 	for word in ["We","study","after school"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
@@ -234,7 +236,8 @@ func check_varied_phrases() -> void:
 	press_named(game.composer,"Preparar Repulsão")
 	press_named(game.composer,"Voltar ao Pátio")
 	press_named(game.lesson_panel,"Santuário")
-	press_named(game.sheet,"Revanche de frases · 1 onda")
+	check(game.journey_practiced and game.sheet.title.text == "Revanche da Ponte","Pátio e vitória posicionam o Guardião na revanche")
+	game.sheet.action.pressed.emit()
 	game.deck[0].pressed.emit()
 	for word in ["read","We","at home"]:
 		press_named(game.composer,word)
@@ -261,6 +264,7 @@ func check_varied_phrases() -> void:
 	cast_card(2)
 	await simulate()
 	check(game.wave == 0 and game.spawned == 4 and not game.playing and game.integrity > 0,"a revanche encerra após uma onda")
+	check(game.journey_rematch_won,"vitória registra a etapa da revanche")
 	press_named(game.sheet,"Jogar de novo")
 	game.deck[0].pressed.emit()
 	check(game.phrase_choices.has("on Saturdays"),"a revanche seguinte troca o vocabulário")
@@ -272,6 +276,13 @@ func run() -> void:
 	var test_save: String = game.save_path
 	root.add_child(game)
 	game.set_physics_process(false)
+	press_named(game.sheet,"Mapa da jornada")
+	check(game.sheet.title.text == "Pátio do Guardião","perfil novo começa no Pátio")
+	press_named(game.sheet,"3")
+	check(game.sheet.action.disabled,"revanche bloqueada antes de desbloquear Repulsão")
+	press_named(game.sheet,"4")
+	check(game.sheet.action.disabled and game.sheet.action.text == "Fase futura","fase planejada exibe sua descrição")
+	press_named(game.sheet,"Santuário")
 	check_target_trial()
 	check_training()
 	press_named(game.sheet,"Duelar")
@@ -354,6 +365,8 @@ func run() -> void:
 	game.save_path = test_save
 	root.add_child(game)
 	check(game.unlocked,"coleção restaurada do perfil")
+	press_named(game.sheet,"Mapa da jornada")
+	check(game.journey_practiced and game.journey_rematch_won and game.sheet.title.text == "Margem do Rio","progresso permanece ao reabrir o jogo")
 	game.start()
 	cast_card(0)
 	game.wave = 1
@@ -365,6 +378,18 @@ func run() -> void:
 	game._physics_process(0.56)
 	game._physics_process(0.56)
 	check(game.spawned == 4,"três reforços entram juntos na segunda onda")
+	game.free()
+	var legacy := ConfigFile.new()
+	legacy.set_value("collection","repel",true)
+	legacy.set_value("settings","custom",42)
+	legacy.save(test_save)
+	game = load("res://Bridge.tscn").instantiate()
+	game.save_path = test_save
+	root.add_child(game)
+	press_named(game.sheet,"Mapa da jornada")
+	press_named(game.sheet,"3")
+	check(game.unlocked and not game.journey_practiced and not game.sheet.action.disabled,"perfil antigo mantém Repulsão sem marcar Pátio como concluído")
+	check(game.save_profile() and legacy.load(test_save) == OK and legacy.get_value("settings","custom") == 42,"gravar progresso preserva outras chaves do perfil")
 	game.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_save))
 	await process_frame

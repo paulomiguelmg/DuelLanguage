@@ -186,3 +186,11 @@ O protótipo pode reutilizar o compositor por toque e os efeitos das cartas. Def
 A revanche de *block* e *repel* continua registrada como variante em que o sentido da frase escolhe o efeito. Use-a como referência para comparar a nova variante em situações equivalentes, com composição de tamanho semelhante. Observe em qual o jogador entende melhor o inglês apresentado, consegue usar outra frase e sente que ainda está decidindo durante o duelo.
 
 **Recorte implementado.** No Santuário, **Treinar → Ativar cartas com frases** abre a prática guiada de Invocação e de pergunta com *can*. Depois da primeira vitória no duelo da ponte, **Revanche de frases · 1 onda** aparece na tela de vitória e no Santuário. Invocação acontece ao confirmar a afirmação. Repulsão fica preparada até o jogador tocar na carta com raposas na arena e pode ser usada uma vez por tentativa. A revanche alterna dois bancos de vocabulário e usa quatro raposas. As demais cartas usam as regras do duelo. O comparativo com disparo imediato e o teste de aprendizagem com jogadores ficam para a próxima avaliação.
+
+## Mapa da jornada do Guardião
+
+O Santuário ganha um acesso ao **Mapa da jornada**. A primeira rota reaproveita três experiências jogáveis. **Pátio do Guardião** pratica rotinas e pedidos com *can*. **Ponte de Tinta** enfrenta as três ondas e libera Repulsão. **Revanche da Ponte** reaplica o inglês em uma onda com outro vocabulário. O Guardião avança até o próximo ponto e as etapas anteriores podem ser revisitadas. As conclusões são registradas no perfil local. Perfis com Repulsão já conquistada preservam a vitória da ponte.
+
+Os destinos futuros aparecem no caminho. **Margem do Rio** abre espaço para hábitos e negações. **Posto de Vigia** trabalha perguntas para descobrir rotas. **Portão do Santuário** prepara condições e decisões com mais de um poder. A [trilha de inglês](trilha-de-ingles.md) orientará a divisão desses destinos em fases. O mapa registra a conclusão das atividades do jogo. Para avaliar aprendizagem, o piloto ainda precisa observar a formulação sem modelo em uma situação inédita.
+
+A validação percorre perfil novo, retorno ao mapa, derrota e vitória, perfil antigo e reabertura do jogo. Os destinos futuros só mostram o objetivo planejado.
