@@ -57,6 +57,9 @@ func creature(fox: bool) -> Node3D:
 	sprite.name = "Sprite"
 	sprite.texture = ACTORS
 	if not fox:
+		var gait := ShaderMaterial.new()
+		gait.shader = preload("res://GuardianWalk.gdshader")
+		sprite.material = gait
 		sprite.scale = Vector2.ONE*0.43
 		sprite.position.y = -204*0.43
 	sprite.hframes = 3
@@ -84,7 +87,7 @@ func _process(delta: float) -> void:
 			sprite.position = Vector2(0,-161*0.31-b.position.y*16)
 			sprite.rotation = b.rotation.z*0.26
 
-func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, swing: float, windup: float, clock: float) -> void:
+func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, step_direction: float, swing: float, windup: float, clock: float) -> void:
 	var sprite := actor.get_node("Art/Sprite") as Sprite2D
 	var step := sin(stride)
 	var lift := (1.0-cos(2.0*stride))*1.6*pace
@@ -92,19 +95,20 @@ func pose_guardian(actor: Node3D, facing: float, stride: float, pace: float, swi
 	var attack_pose := false
 	if swing < windup:
 		var progress := swing / windup
-		reach = -0.62*smoothstep(0.0,0.41,progress) + 1.62*smoothstep(0.41,1.0,progress)
-		attack_pose = progress > 0.48
+		reach = -0.35*smoothstep(0.0,0.6,progress) + 1.35*smoothstep(0.6,1.0,progress)
+		attack_pose = progress > 0.72
 	elif swing < windup+SHIELD_RECOVERY:
 		reach = 1.0-smoothstep(windup,windup+SHIELD_RECOVERY,swing)
 		attack_pose = reach > 0.24
 	sprite.flip_h = facing < 0
-	# Keep one running silhouette across the stride. The planted foot sets the pivot.
-	var running_pose := pace > (0.16 if sprite.frame == 1 else 0.36)
-	sprite.frame = 2 if attack_pose else (1 if running_pose else 0)
+	sprite.frame = 2 if attack_pose else 0
+	var gait := sprite.material as ShaderMaterial
+	gait.set_shader_parameter("stride",stride)
+	gait.set_shader_parameter("pace",pace)
 	var breathe := sin(clock*2.6)*(1.0-pace)
-	var stretch := 0.012*cos(2.0*stride)*pace + 0.003*breathe + 0.07*minf(0.0,reach)
+	var stretch := (0.012*cos(2.0*stride)*pace + 0.003*breathe)
 	sprite.scale = Vector2(1.0-stretch,1.0+stretch)*0.43
-	sprite.rotation = facing*(0.045*reach + (0.026+0.018*step)*pace)
+	sprite.rotation = facing*(0.045*reach + (0.014*step_direction+0.012*step)*pace)
 	var foot_offset := Vector2(0,204*sprite.scale.y).rotated(sprite.rotation)
 	sprite.position = Vector2(facing*(14.0*reach+2.5*step*pace),-lift) - foot_offset
 

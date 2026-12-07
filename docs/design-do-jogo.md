@@ -132,3 +132,7 @@ Ao alternar Perseguição e Proteção, o Guardião pode inverter a direção en
 **Briefing — investida de escudo.** Durante a aproximação, o Guardião caminha. Ao entrar na distância de ataque, firma os pés e se lança em uma linha curta na direção da raposa. A posição real do Guardião avança com a arte. O golpe verifica o contato ao fim do avanço. A direção fica comprometida até o escudo recolher. Proteção, Perseguição e Resistência continuam usando deslocamento normal entre ataques.
 
 **Resultado no Godot.** O ataque pode começar a 2,35 unidades. O Guardião firma os pés por 0,085 segundo e avança até 1,25 unidade, com o contato previsto em 0,205 segundo. O relógio do ataque acompanha a câmera lenta. Os testes verificaram avanço real, direção do escudo, um único acerto por golpe e a possibilidade de errar quando Repulsão tira a raposa do alcance.
+
+**Revisão — caminhada e retorno ao posto.** A investida fica registrada como experimento anterior. A versão para teste volta ao ataque de contato. A caminhada usa a pose de guarda, com as botas alternando apoio e elevação conforme a distância percorrida. O ciclo acompanha o sentido do deslocamento, inclusive ao recuar de frente para a ameaça, e termina quando o Guardião para.
+
+**Verificação.** No duelo, a fase da passada inverte quando ele anda para trás e as botas param no posto. A preparação do golpe mantém a posição do Guardião. O teste também percorre o impacto nas duas direções, as três ondas e a revanche.

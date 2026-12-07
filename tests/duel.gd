@@ -155,9 +155,14 @@ func check_guardian_turn() -> void:
 	for i in range(30):
 		game._physics_process(1.0/60.0)
 	check(game.guardian_velocity.x < 0 and game.facing > 0,"Guardião recua para o cristal mantendo o escudo para a ponte")
+	var gait: ShaderMaterial = game.hero.get_node("Art/Sprite").material
+	var phase_before: float = gait.get_shader_parameter("stride")
+	game._physics_process(1.0/60.0)
+	check(gait.get_shader_parameter("stride") < phase_before,"passada acompanha o recuo")
 	for i in range(150):
 		game._physics_process(1.0/60.0)
 	check(game.hero.position.is_equal_approx(game.GUARD_POST) and game.guardian_velocity.is_zero_approx(),"Guardião para no posto de defesa")
+	check(is_zero_approx(gait.get_shader_parameter("pace")),"botas em repouso no posto")
 	game.spawn_fox()
 	var fox: Node3D = game.foes[0]
 	# Use a distant lane so the fox can cross without starting a shield hit.
@@ -189,22 +194,6 @@ func check_shield_facing(side: float) -> void:
 		kept_direction = kept_direction and sprite.flip_h == (side < 0)
 	check(game.kills == 1 and kept_direction,"mantém o escudo voltado ao impacto até recolher")
 
-func check_dash_miss() -> void:
-	game.start()
-	cast_card(0)
-	game.resolve_card(2)
-	game.spawn_time = 99
-	game.spawn_fox()
-	var fox: Node3D = game.foes[0]
-	fox.position = game.hero.position + Vector3(2.15,0,0)
-	game._physics_process(1.0/60.0)
-	var origin: Vector3 = game.hero.position
-	game.resolve_card(game.REPEL)
-	for i in range(14):
-		game._physics_process(1.0/60.0)
-	check(fox.get_meta("hp") == 2 and game.attack_target == null,"uma raposa repelida antes do contato escapa do golpe")
-	check(game.hero.position.distance_to(origin) <= game.DASH_DISTANCE+0.09,"investida não acompanha o alvo para além do alcance")
-
 func check_guardian_hit() -> void:
 	game.start()
 	game.bridge_wave = 0
@@ -213,16 +202,15 @@ func check_guardian_hit() -> void:
 	game.spawn_fox()
 	game.spawn_time = 99.0
 	var fox: Node3D = game.foes[0]
-	fox.position = game.hero.position+Vector3(2.25,0,0)
+	fox.position = game.hero.position+Vector3(1.15,0,0)
 	game._physics_process(1.0/60.0)
 	check(game.attack_target == fox and fox.get_meta("hp") == 2,"guardião prepara o golpe antes de causar dano")
-	var origin: Vector3 = game.hero.position
-	for i in range(4):
+	var planted: Vector3 = game.hero.position
+	for i in range(7):
 		game._physics_process(1.0/60.0)
-	check(origin.is_equal_approx(game.hero.position) and fox.get_meta("hp") == 2,"firma os pés antes da investida")
-	for i in range(10):
+	check(game.hero.position.is_equal_approx(planted),"golpe de contato mantém os pés no lugar")
+	for i in range(2):
 		game._physics_process(1.0/60.0)
-	check(game.hero.position.x > origin.x+0.6 and game.hero.position.x < fox.position.x,"investida avança fisicamente até a raposa")
 	check(fox.get_meta("hp") == 1 and game.attack_target == null,"contato tira um ponto de vida uma única vez")
 	var before_recoil := fox.position.x
 	for i in range(6):
@@ -261,7 +249,6 @@ func run() -> void:
 	check_guardian_turn()
 	check_shield_facing(1.0)
 	check_shield_facing(-1.0)
-	check_dash_miss()
 	check_guardian_hit()
 	game.start()
 	game.bridge_wave = 0
