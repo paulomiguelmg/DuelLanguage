@@ -20,7 +20,7 @@ const BARRIER_RECHARGE := 12.0
 const GUARD_POST := Vector3(-6.7, 0.18, 0)
 const GUARDIAN_SPEED := 4.9
 const REPEL := 5
-const REPEL_WORDS := ["The guardian", "can", "repel the foxes."]
+const REPEL_WORDS := ["The guardian", "can", "push the foxes back."]
 enum RepelCharge { EMPTY, READY, SPENT }
 
 var phrase_rematch := false
@@ -40,10 +40,10 @@ var save_path := "user://duel.cfg"
 const CARDS := [
 	["Invocação", "Summon", "the guardian", "Traz o Guardião para a ponte."],
 	["Proteção", "Guard", "the crystal", "Recua para defender o cristal."],
-	["Perseguição", "Chase", "the fox", "Persegue a raposa mais avançada."],
-	["Resistência", "Hold", "the bridge", "Segura a passagem no centro."],
-	["Restauração", "Mend", "the crystal", "Restaura 2 de integridade."],
-	["Repulsão", "Repel", "the foxes", "Empurra todas as raposas para trás."]
+	["Perseguição", "Chase", "the lead fox", "Persegue a raposa mais avançada."],
+	["Resistência", "Defend", "the bridge", "Segura a passagem no centro."],
+	["Restauração", "Repair", "the crystal", "Restaura 2 de integridade."],
+	["Repulsão", "Push", "the foxes back", "Empurra todas as raposas para trás."]
 ]
 const LIMITS := [2,4,6]
 var arena := Stage.new()
@@ -249,7 +249,7 @@ func refresh() -> void:
 		deck[i].get_node("Illustration").modulate = Color("#72717d") if locked else Color.WHITE
 	if phrase_rematch:
 		deck[0].get_node("Caption").text = "Afirmação"
-		deck[REPEL].get_node("Caption").text = ["Pergunta com can","Pronta · toque","Carga usada"][repel_charge]
+		deck[REPEL].get_node("Caption").text = ["Pedido com can","Pronta · toque","Carga usada"][repel_charge]
 		if repel_charge == RepelCharge.SPENT or (repel_charge == RepelCharge.READY and foes.is_empty()):
 			deck[REPEL].disabled = true
 
@@ -425,7 +425,7 @@ func show_can_lesson(chosen := BARRIER) -> void:
 	label(lesson_panel,task,384,169,730,74,23,PAPER).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var words := REPEL_WORDS if repel else BARRIER_WORDS
 	button(lesson_panel,"▶  "+" ".join(words),384,259,725,58,play_lesson_audio)
-	label(lesson_panel,"O Guardião consegue repelir as raposas." if repel else "O Guardião consegue bloquear as raposas.",384,329,725,38,19,PAPER)
+	label(lesson_panel,"O Guardião consegue empurrar as raposas para trás." if repel else "O Guardião consegue bloquear as raposas.",384,329,725,38,19,PAPER)
 	label(lesson_panel,"Para expressar capacidade, use sujeito + can + verbo na forma base.",384,374,725,60,19,MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button(lesson_panel,"Praticar a carta",384,444,306,55,open_barrier_composer.bind(chosen))
 	if not repel:
@@ -458,7 +458,7 @@ func draw_varied_composer(feedback := "") -> void:
 	var practice := lesson_panel != null
 	composer = panel(hud,218,424 if practice else 8,844,282 if practice else 234)
 	var repel := card == REPEL
-	label(composer,"Repulsão · Pergunta com can" if repel else "Invocação · Afirmação",18,5,630,33,22,SKY)
+	label(composer,"Repulsão · Pedido com can" if repel else "Invocação · Conte sua rotina",18,5,630,33,22,SKY)
 	if practice and sheet is JourneyMap:
 		button(composer,"Mapa",715,6,111,39,return_from_journey_practice)
 	else:
@@ -638,7 +638,7 @@ func draw_barrier_composer(feedback := "") -> void:
 	composer = panel(hud,279,246 if lesson_panel != null else 8,722,232)
 	label(composer,"REPULSÃO  /  AFIRMAÇÃO" if card == REPEL else "BARREIRA DE TINTA  /  AFIRMAÇÃO",20,8,560,32,17,SKY)
 	button(composer,"Fechar",609,9,95,38,close_composer)
-	label(composer,"Diga que o Guardião consegue repelir as raposas." if card == REPEL else "Diga que o Guardião consegue bloquear as raposas.",20,41,682,25,17,PAPER)
+	label(composer,"Diga que o Guardião consegue empurrar as raposas para trás." if card == REPEL else "Diga que o Guardião consegue bloquear as raposas.",20,41,682,25,17,PAPER)
 	for i in range(BARRIER_WORDS.size()):
 		var slot := button(composer,"",20+i*230,72,217,43,remove_phrase_block.bind(i))
 		if i < phrase_blocks.size():
@@ -679,7 +679,7 @@ func submit_barrier_phrase() -> void:
 		return
 	if chosen == REPEL:
 		resolve_card(REPEL)
-		banner.text = "The guardian can repel the foxes."
+		banner.text = "The guardian can push the foxes back."
 		return
 	barrier_time = BARRIER_DURATION
 	barrier_cooldown = BARRIER_RECHARGE
@@ -964,7 +964,7 @@ func finish(won: bool) -> void:
 				notice += " Progresso salvo apenas nesta sessão."
 			show_journey_map(notice)
 			return
-		var msg := "Carta conquistada: Repulsão. Experimente repel no Treino e na revanche." if first else "O cristal resistiu às três ondas. Sua carta Repulsão continua disponível."
+		var msg := "Carta conquistada: Repulsão. Experimente a carta no Treino e na revanche." if first else "O cristal resistiu às três ondas. Sua carta Repulsão continua disponível."
 		if not persisted:
 			msg += " A coleção ficará disponível nesta sessão."
 		show_sheet("A ponte resistiu",msg,"Jogar revanche",start)

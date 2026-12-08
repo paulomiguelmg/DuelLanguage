@@ -200,3 +200,9 @@ A validação percorre perfil novo, retorno ao mapa, derrota e vitória, perfil 
 A abertura leva à posição do Guardião na rota. O Pátio abre a Ponte, e a vitória na Ponte abre a Revanche. Ao concluir uma fase da campanha, o jogo retorna ao mapa e destaca a próxima. Em caso de derrota, o mapa mantém a fase selecionada para tentar de novo. É possível revisitar as fases concluídas. **Modos de jogo** dá acesso ao duelo livre, ao treino e aos desafios avulsos.
 
 A referência de progressão é uma sequência de fases com objetivos próprios e repetição rápida. O DuelLanguage aplica esse formato à defesa do cristal e à montagem de frases. [Level Devil no Steam](https://store.steampowered.com/app/3242750/Level_Devil/)
+
+### Revisão de naturalidade das cartas
+
+O primeiro recorte trata duas situações. No duelo de ordens, o inglês descreve o que de fato acontece. *Defend the bridge* manda o Guardião defender a ponte, *Repair the crystal* recupera a integridade e *The guardian can push the foxes back* descreve o recuo da Repulsão. No modo de frases variadas, a carta continua indicando o poder. O enunciado dá uma razão cotidiana para dizer a frase. Uma sala abafada pede que alguém abra a porta ou a janela. Uma pessoa com as mãos ocupadas pede ajuda com a bolsa. A lição apresenta *Can you…?* como pedido nessas situações.
+
+A primeira revisão reaproveita os blocos e aceita duas ou mais respostas naturais por exercício. No teste, confira alternativas, ordem, efeito, troca de vocabulário e correspondência entre texto e áudio da Repulsão. Os capítulos posteriores seguem a [trilha de inglês](trilha-de-ingles.md).

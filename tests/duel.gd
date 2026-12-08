@@ -222,14 +222,24 @@ func check_guardian_hit() -> void:
 		game._physics_process(1.0/60.0)
 	check(game.foes.is_empty() and game.kills == 1,"segundo impacto derrota a raposa e registra uma baixa")
 
+func check_everyday_alternatives() -> void:
+	var affirm: Dictionary = game.PhraseChallenge.exercise(0,true,0)
+	var request: Dictionary = game.PhraseChallenge.exercise(5,true,0)
+	var first: Array[String] = ["I","do homework","after school"]
+	var second: Array[String] = ["We","play soccer","after school"]
+	var door: Array[String] = ["Can","you","open","the door"]
+	var window: Array[String] = ["Can","you","open","the window"]
+	check(game.PhraseChallenge.accepts(first,affirm.slots) and game.PhraseChallenge.accepts(second,affirm.slots),"rotinas diferentes ativam a mesma carta")
+	check(game.PhraseChallenge.accepts(door,request.slots) and game.PhraseChallenge.accepts(window,request.slots),"pedidos diferentes resolvem a situação da sala abafada")
+
 func check_journey_practice() -> void:
 	press_named(game.sheet,"1")
 	game.sheet.action.pressed.emit()
-	for word in ["We","study","after school"]:
+	for word in ["We","play soccer","after school"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
 	press_named(game.composer,"Praticar pergunta")
-	for word in ["Can","you","close","the window"]:
+	for word in ["Can","you","open","the door"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Preparar Repulsão")
 	press_named(game.composer,"Continuar jornada")
@@ -239,19 +249,19 @@ func check_varied_phrases() -> void:
 	check(game.journey_practiced and game.sheet.title.text == "Revanche da Ponte","vitória na Ponte volta direto à revanche no mapa")
 	game.sheet.action.pressed.emit()
 	game.deck[0].pressed.emit()
-	for word in ["read","We","at home"]:
+	for word in ["read books","We","at home"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
 	check(game.hero == null and game.phrase_blocks.size() == 3,"ordem errada permite corrigir antes de invocar")
-	press_named(game.composer,"read  ×")
+	press_named(game.composer,"read books  ×")
 	press_named(game.composer,"We  ×")
 	press_named(game.composer,"at home  ×")
-	for word in ["We","read","at home"]:
+	for word in ["We","read books","at home"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
 	check(is_instance_valid(game.hero),"frase cotidiana invoca o Guardião")
 	game.deck[5].pressed.emit()
-	for word in ["Can","you","hold","the bag"]:
+	for word in ["Can","you","hold","my bag"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Preparar Repulsão")
 	check(game.repel_charge == game.RepelCharge.READY and game.deck[5].disabled,"Repulsão espera a chegada das raposas")
@@ -286,6 +296,7 @@ func run() -> void:
 	check(game.sheet.action.disabled and game.sheet.action.text == "Fase futura","fase planejada exibe sua descrição")
 	press_named(game.sheet,"2")
 	check(game.sheet.action.disabled,"Ponte bloqueada até concluir o Pátio")
+	check_everyday_alternatives()
 	check_journey_practice()
 	press_named(game.sheet,"Modos de jogo")
 	check_target_trial()
@@ -300,7 +311,7 @@ func run() -> void:
 	check(barrier_card.disabled and barrier_card.get_node("Caption").text == "Invoque primeiro",
 		"a carta indica como ficar disponível")
 	game.select_card(0)
-	game.choose("Mend")
+	game.choose("Repair")
 	check(not game.verb_ok and game.hero == null,"palavra incorreta permite nova tentativa")
 	game.close_composer()
 	game.bridge_wave = 0
@@ -337,7 +348,7 @@ func run() -> void:
 	press_named(game.sheet,"Modos de jogo")
 	press_named(game.sheet,"Treinar")
 	press_named(game.lesson_panel,"Repulsão")
-	press_named(game.lesson_panel,"▶  The guardian can repel the foxes.")
+	press_named(game.lesson_panel,"▶  The guardian can push the foxes back.")
 	press_named(game.lesson_panel,"Praticar a carta")
 	for word in game.REPEL_WORDS:
 		press_named(game.composer,word)
