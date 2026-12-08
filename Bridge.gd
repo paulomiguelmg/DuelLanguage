@@ -46,6 +46,10 @@ const CARDS := [
 	["Repulsão", "Push", "the foxes back", "Empurra todas as raposas para trás."]
 ]
 const LIMITS := [2,4,6]
+const REMATCH_LIMIT := 4
+const REMATCH_WARNING_TIME := 3.8
+const REMATCH_GROUP_INTERVAL := 0.22
+const REMATCH_GROUP_SPEED := 3.2
 var arena := Stage.new()
 var hud := Control.new()
 var deck: Array[Button] = []
@@ -585,7 +589,8 @@ func select_card(i: int) -> void:
 			close_composer()
 			repel_charge = RepelCharge.SPENT
 			resolve_card(REPEL)
-			banner.text = "Repulsão usada. As raposas foram empurradas."
+			var displaced := foes.size()
+			banner.text = "Repulsão afastou %d raposa%s." % [displaced,"" if displaced == 1 else "s"]
 		else:
 			open_varied_composer(i)
 		return
@@ -759,7 +764,7 @@ func resolve_card(i: int) -> void:
 			hero.scale = Vector3.ONE*0.1
 			create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(hero,"scale",Vector3.ONE,0.45)
 			arena.burst(hero.position,Stage.JADE)
-			banner.text = "O Guardião está na ponte. Erga a Barreira de Tinta antes de as raposas cruzarem o meio da ponte."
+			banner.text = "O Guardião está na ponte. Prepare Repulsão antes da chegada do grupo." if phrase_rematch else "O Guardião está na ponte. Erga a Barreira de Tinta antes de as raposas cruzarem o meio da ponte."
 		1,2,3:
 			stance = i
 		4:
@@ -777,6 +782,10 @@ func spawn_fox() -> void:
 	var f := arena.creature(true)
 	var lane := 0.0 if wave==bridge_wave else (1.65 if spawned%2==0 else -1.65)
 	f.position = Vector3(3.5 if wave == 1 and spawned == 0 else 8.5,0.18,lane)
+	if phrase_rematch:
+		f.position = Vector3(3.5,0.18,0.0) if spawned == 0 else Vector3(8.2,0.18,(spawned-2)*1.65)
+		if spawned > 0:
+			f.set_meta("approach_speed",REMATCH_GROUP_SPEED)
 	f.set_meta("hp",2)
 	foes.append(f)
 	spawned += 1
@@ -832,11 +841,18 @@ func _physics_process(delta: float) -> void:
 			reset_barrier(true)
 			banner.text = "A Barreira de Tinta se desfez."
 	spawn_time -= dt
-	var wave_limit: int = 4 if phrase_rematch else LIMITS[wave]
+	var wave_limit: int = REMATCH_LIMIT if phrase_rematch else LIMITS[wave]
 	if spawned<wave_limit and spawn_time<=0:
 		spawn_fox()
-		spawn_time = 0.6 if phrase_rematch else 2.5-wave*0.32
-		if wave == 1:
+		spawn_time = 2.5-wave*0.32
+		if phrase_rematch:
+			incoming.visible = spawned == 1
+			spawn_time = REMATCH_WARNING_TIME if spawned == 1 else REMATCH_GROUP_INTERVAL
+			if spawned == 1:
+				banner.text = "Uma batedora na ponte. Três raposas vão sair juntas do portal."
+			elif spawned == REMATCH_LIMIT:
+				banner.text = "O grupo está na ponte. Repulsão ganha espaço quando ele se aproxima."
+		elif wave == 1:
 			incoming.visible = spawned == 1
 			spawn_time = 4.5 if spawned == 1 else 0.55
 			if incoming.visible:
@@ -853,7 +869,7 @@ func _physics_process(delta: float) -> void:
 			fox.position.x = minf(9.0,fox.position.x)
 			fox.set_meta("hit_push",remaining_push)
 		else:
-			advance_fox(fox,fox_speed,dt,protected_time)
+			advance_fox(fox,fox.get_meta("approach_speed",fox_speed),dt,protected_time)
 		var body := fox.get_node("Body") as Node3D
 		body.position.y = absf(sin(anim*10+fox.position.x))*0.12
 		body.rotation.z = sin(anim*10+fox.position.x)*0.06
