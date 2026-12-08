@@ -313,6 +313,41 @@ func check_varied_phrases() -> void:
 	game.finish(false)
 	check(game.sheet.title.text.begins_with("Revanche da Ponte"),"derrota volta à fase que pode ser repetida")
 
+func check_river_phase() -> void:
+	game.sheet.select_stop(3)
+	game.sheet.action.pressed.emit()
+	for word in ["We","don't","drive","on Sundays"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Confirmar frase")
+	press_named(game.composer,"Próxima ficha")
+	var item: Dictionary = game.varied_exercise
+	var wrong_helper: Array[String] = ["She","don't","walk","to school"]
+	var wrong_form: Array[String] = ["She","doesn't","walks","to school"]
+	check(not game.PhraseChallenge.accepts_exercise(wrong_helper,item),"She exige does not")
+	check(not game.PhraseChallenge.accepts_exercise(wrong_form,item),"doesn't exige verbo na forma base")
+	for word in ["She","doesn't","walk","to school"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Confirmar frase")
+	press_named(game.composer,"Entrar na arena")
+	game._physics_process(2.0)
+	check(game.spawned == 0 and not game.varied_exercise.has("model"),"arena espera pela frase inédita sem modelo")
+	var plural: Array[String] = ["We","don't","take the bus","on Saturdays"]
+	var singular: Array[String] = ["Lia","doesn't","take the bus","on Saturdays"]
+	check(game.PhraseChallenge.accepts_exercise(plural,game.varied_exercise) and game.PhraseChallenge.accepts_exercise(singular,game.varied_exercise),"ficha aceita dois sujeitos com auxiliares correspondentes")
+	for word in singular:
+		press_named(game.composer,word)
+	press_named(game.composer,"Confirmar frase")
+	check(game.river_charge == game.RepelCharge.READY and not game.arena.barrier.active,"frase prepara a Barreira para disparo manual")
+	cast_card(2)
+	for tick in range(500):
+		if game.spawned == 4 and game.foes.back().position.x < 2.4:
+			break
+		game._physics_process(1.0/60)
+	game.deck[game.BARRIER].pressed.emit()
+	check(game.river_charge == game.RepelCharge.SPENT and game.arena.barrier.active and game.deck[game.BARRIER].disabled,"Barreira da Margem dispara uma vez")
+	await simulate()
+	check(game.journey_river_won and game.sheet.title.text == "Posto de Vigia","vitória na Margem destaca próximo destino")
+
 func run() -> void:
 	game = load("res://Bridge.tscn").instantiate()
 	game.save_path = "user://duel-qa-%s.cfg" % OS.get_process_id()
@@ -323,6 +358,8 @@ func run() -> void:
 	press_named(game.sheet,"3")
 	check(game.sheet.action.disabled,"revanche bloqueada antes de desbloquear Repulsão")
 	press_named(game.sheet,"4")
+	check(game.sheet.action.disabled and game.sheet.action.text == "Conclua a Revanche","Margem bloqueada até vencer a Revanche")
+	press_named(game.sheet,"5")
 	check(game.sheet.action.disabled and game.sheet.action.text == "Fase futura","fase planejada exibe sua descrição")
 	press_named(game.sheet,"2")
 	check(game.sheet.action.disabled,"Ponte bloqueada até concluir o Pátio")
@@ -374,6 +411,7 @@ func run() -> void:
 	check(not game.playing and game.integrity > 0 and game.wave == 2,"perseguição vence as três ondas")
 	check(game.unlocked,"vitória concede Repulsão")
 	await check_varied_phrases()
+	await check_river_phase()
 
 	press_named(game.sheet,"Modos de jogo")
 	press_named(game.sheet,"Treinar")
@@ -412,7 +450,7 @@ func run() -> void:
 	game.save_path = test_save
 	root.add_child(game)
 	check(game.unlocked,"coleção restaurada do perfil")
-	check(game.journey_practiced and game.journey_rematch_won and game.sheet.title.text == "Margem do Rio","progresso permanece ao reabrir o jogo")
+	check(game.journey_practiced and game.journey_rematch_won and game.journey_river_won and game.sheet.title.text == "Posto de Vigia","progresso permanece ao reabrir o jogo")
 	game.start()
 	cast_card(0)
 	game.wave = 1

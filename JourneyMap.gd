@@ -20,7 +20,7 @@ var recommended_stop := -1
 
 func build(bridge, notice: String, selected: int) -> void:
 	game = bridge
-	statuses = [game.journey_practiced, game.unlocked, game.journey_rematch_won]
+	statuses = [game.journey_practiced, game.unlocked, game.journey_rematch_won, game.journey_river_won]
 	add_theme_stylebox_override("panel",game.style(Color("#102234eb"),game.GOLD))
 	game.label(self,"Mapa da jornada",34,13,650,61,40,game.PAPER)
 	game.button(self,"Modos de jogo",956,24,224,65,game.intro)
@@ -82,7 +82,7 @@ func add_guardian(anchor: Vector2) -> void:
 	game.place(self,knight,anchor.x-45,anchor.y-128,90,90)
 
 func can_play(index: int) -> bool:
-	return index == 0 or (index == 1 and (statuses[0] or statuses[1])) or (index == 2 and statuses[1])
+	return index == 0 or (index == 1 and (statuses[0] or statuses[1])) or (index == 2 and statuses[1]) or (index == 3 and statuses[2])
 
 func stop_status(index: int) -> String:
 	if index >= statuses.size():
@@ -127,5 +127,8 @@ func select_stop(index: int) -> void:
 		2:
 			action.text = "Enfrentar a revanche" if can_play(index) else "Vença a Ponte de Tinta"
 			action.pressed.connect(game.start_journey_battle.bind(true))
+		3:
+			action.text = "Jogar Margem do Rio" if can_play(index) else "Conclua a Revanche"
+			action.pressed.connect(game.open_river_lesson)
 		_:
 			action.text = "Fase futura"

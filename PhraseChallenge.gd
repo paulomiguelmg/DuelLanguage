@@ -76,4 +76,44 @@ static func feedback(blocks: Array[String], item: Dictionary, failed_attempts: i
 		if failed_attempts == 2:
 			return "Revise o bloco %d. %s" % [index+1,guides[index]]
 		return "No bloco %d, use %s." % [index+1," ou ".join(slots[index])]
-	return "" if blocks.size() == slots.size() else "Confira o número de blocos da frase."
+	if blocks.size() != slots.size():
+		return "Confira o número de blocos da frase."
+	return negative_error(blocks) if item.get("negative_agreement",false) else ""
+
+const RIVER := [
+	{
+		"prompt": "Vocês vão a pé aos domingos. Diga que não vão de carro.",
+		"slots": [["We"], ["don't", "doesn't"], ["drive"], ["on Sundays"]],
+		"model": "We don't drive on Sundays."
+	},
+	{
+		"prompt": "Lia vai de bicicleta. Diga que ela não vai a pé à escola.",
+		"slots": [["She"], ["don't", "doesn't"], ["walk", "walks"], ["to school"]],
+		"model": "She doesn't walk to school."
+	},
+	{
+		"prompt": "Vocês e Lia vão a pé ao parque. Diga quem não pega ônibus aos sábados.",
+		"slots": [["We", "Lia"], ["don't", "doesn't"], ["take the bus"], ["on Saturdays"]]
+	}
+]
+
+static func river_exercise(step: int) -> Dictionary:
+	var item: Dictionary = RIVER[step].duplicate()
+	item["punctuation"] = "."
+	item["slot_guides"] = ["Comece pela pessoa ou pelo grupo.","Use o auxiliar de negação.","Coloque a ação depois do auxiliar.","Termine com o lugar ou o momento."]
+	item["negative_agreement"] = true
+	return item
+
+static func accepts_exercise(blocks: Array[String], item: Dictionary) -> bool:
+	return accepts(blocks,item.slots) and (not item.get("negative_agreement",false) or negative_error(blocks).is_empty())
+
+static func negative_error(blocks: Array[String]) -> String:
+	if blocks.size() < 3:
+		return ""
+	var subject := blocks[0]
+	var helper := "don't" if subject in ["I","You","We","They"] else "doesn't"
+	if blocks[1] != helper:
+		return "Com %s, use %s." % [subject,helper]
+	if blocks[2] == "walks":
+		return "Depois de %s, use walk." % helper
+	return ""

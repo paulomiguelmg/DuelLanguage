@@ -38,3 +38,7 @@ Aceite *do not* e *does not* quando as duas formas estiverem disponíveis. Valid
 Uma vez por encontro, uma frase válida carrega a carta escolhida. O jogador toca para usar o poder quando quiser. No piloto, reutilize um efeito defensivo já presente no jogo e o fluxo de carga da revanche. Ofereça uma pausa de leitura antes de começar a onda para testar concordância sem pressão. Observe depois se a mesma montagem cabe na janela tática da versão com câmera lenta.
 
 Em teste automatizado, cubra o sujeito singular, o plural, um nome próprio, a forma base depois de *doesn’t*, a correção sem consumir a carga e a ativação única. Em celular, registre a primeira formulação, qual posição precisou de correção, uso de pista, tempo até confirmar e uso da carta a tempo. Conte como aplicação independente duas formulações em contextos diferentes sem modelo, incluindo uma em sessão posterior. Registre também se o jogador entendeu a ficha e conseguiu distinguir uma frase correta em inglês de uma escolha tática eficaz.
+
+## Recorte jogável
+
+A Margem fica disponível depois da Revanche. Duas montagens guiadas apresentam *don’t* com *we* e *doesn’t* com *she*. A onda começa depois de uma ficha inédita com *We* ou *Lia* e deixa a Barreira de Tinta preparada. O jogador escolhe quando erguê-la. A cena reutiliza a arena da Ponte e a chegada de batedora e reforços. O mapa salva a vitória da Margem e aponta para o Posto de Vigia.
