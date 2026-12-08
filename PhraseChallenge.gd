@@ -5,14 +5,12 @@ const PRACTICE := {
 		"prompt": "Conte o que você ou seu grupo costuma fazer depois da aula.",
 		"slots": [["I", "We"], ["do homework", "play soccer"], ["after school"]],
 		"model": "I do homework after school.",
-		"hint": "Comece com quem faz a ação. Depois, coloque o verbo e o momento.",
 		"punctuation": "."
 	},
 	5: {
 		"prompt": "A sala está abafada. Peça que alguém abra a porta ou a janela.",
 		"slots": [["Can"], ["you"], ["open"], ["the door", "the window"]],
 		"model": "Can you open the window?",
-		"hint": "Para pedir ajuda, comece com Can you e diga o que a pessoa pode fazer.",
 		"punctuation": "?"
 	}
 }

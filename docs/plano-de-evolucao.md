@@ -20,3 +20,9 @@ A campanha abre no mapa e leva direto a cada fase. O Pátio ensina por situaçõ
 5. **Diálogos e registros mais longos.** Experimentar primeiro no Pátio. Usar referências de tempo e intenção que justifiquem *present perfect*, perguntas indiretas e condicionais. Só aumentar o número de blocos em combate depois de verificar leitura e ritmo nos capítulos iniciais.
 
 A [trilha de inglês](trilha-de-ingles.md) orienta a ordem de objetivos. O [documento de design](design-do-jogo.md) registra os experimentos de combate e as regras do mapa. As mudanças entram primeiro na `dev`.
+
+## Resultado deste ciclo
+
+A revanche agora anuncia três reforços depois da batedora. No cenário simulado, Perseguição com Repulsão na batedora terminou com 2/6 de integridade. Guardar a mesma carga para o grupo terminou com 4/6. Proteção com Restauração também terminou com 4/6. Confira com jogadores se o aviso aparece a tempo e se a escolha entre gastar a carga ou guardar fica clara.
+
+O banco da revanche ganhou uma terceira situação por carta. Ao errar a ordem, a primeira pista explica a função do trecho incorreto, a segunda indica sua posição e a terceira mostra opções para aquele trecho. A montagem permanece editável. O [roteiro da Margem do Rio](atividades-margem-do-rio.md) prepara a fase que vem depois da revanche.

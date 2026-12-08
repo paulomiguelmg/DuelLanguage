@@ -27,6 +27,7 @@ var phrase_rematch := false
 var phrase_round := -1
 var repel_charge := RepelCharge.EMPTY
 var varied_exercise: Dictionary = {}
+var varied_attempts := 0
 var lesson_card := BARRIER
 var drill_guardian: Node3D
 var drill_controls: Panel
@@ -449,6 +450,7 @@ func open_varied_composer(chosen: int) -> void:
 		lesson_panel.hide()
 	card = chosen
 	varied_exercise = PhraseChallenge.exercise(chosen, lesson_panel != null, phrase_round)
+	varied_attempts = 0
 	phrase_choices.clear()
 	for slot in varied_exercise.slots:
 		phrase_choices.append_array(slot)
@@ -498,7 +500,8 @@ func remove_varied_block(index: int) -> void:
 
 func submit_varied_phrase() -> void:
 	if not PhraseChallenge.accepts(phrase_blocks, varied_exercise.slots):
-		draw_varied_composer(str(varied_exercise.hint))
+		varied_attempts += 1
+		draw_varied_composer(PhraseChallenge.feedback(phrase_blocks,varied_exercise,varied_attempts))
 		return
 	var chosen := card
 	var sentence := " ".join(phrase_blocks)+str(varied_exercise.punctuation)

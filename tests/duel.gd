@@ -232,6 +232,13 @@ func check_everyday_alternatives() -> void:
 	check(game.PhraseChallenge.accepts(first,affirm.slots) and game.PhraseChallenge.accepts(second,affirm.slots),"rotinas diferentes ativam a mesma carta")
 	check(game.PhraseChallenge.accepts(door,request.slots) and game.PhraseChallenge.accepts(window,request.slots),"pedidos diferentes resolvem a situação da sala abafada")
 
+	var alternate_round: Dictionary = game.PhraseChallenge.exercise(5,false,2)
+	var water: Array[String] = ["Can","you","pass","the water"]
+	var juice: Array[String] = ["Can","you","pass","the juice"]
+	var mixed_up: Array[String] = ["Can","pass","you","the water"]
+	check(game.PhraseChallenge.accepts(water,alternate_round.slots) and game.PhraseChallenge.accepts(juice,alternate_round.slots),"novo pedido aceita dois alvos naturais")
+	check(not game.PhraseChallenge.accepts(mixed_up,alternate_round.slots),"novo banco rejeita verbo antes do sujeito")
+
 func check_journey_practice() -> void:
 	press_named(game.sheet,"1")
 	game.sheet.action.pressed.emit()
@@ -253,6 +260,12 @@ func check_varied_phrases() -> void:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
 	check(game.hero == null and game.phrase_blocks.size() == 3,"ordem errada permite corrigir antes de invocar")
+	press_named(game.composer,"Confirmar frase")
+	var feedback_found := false
+	for child in game.composer.get_children():
+		if child is Label and child.text.begins_with("Revise o bloco 1."):
+			feedback_found = true
+	check(feedback_found and game.phrase_blocks.size() == 3,"a segunda pista localiza o primeiro bloco fora de ordem")
 	press_named(game.composer,"read books  ×")
 	press_named(game.composer,"We  ×")
 	press_named(game.composer,"at home  ×")
@@ -265,13 +278,30 @@ func check_varied_phrases() -> void:
 		press_named(game.composer,word)
 	press_named(game.composer,"Preparar Repulsão")
 	check(game.repel_charge == game.RepelCharge.READY and game.deck[5].disabled,"Repulsão espera a chegada das raposas")
-	for tick in range(210):
-		game._physics_process(1.0/60)
-	var fox: Node3D = game.foes[0]
-	var before := fox.position.x
-	game.deck[5].pressed.emit()
-	check(fox.position.x > before and game.deck[5].disabled and game.repel_charge == game.RepelCharge.SPENT,"Repulsão é disparada uma vez pelo jogador")
 	cast_card(2)
+	for tick in range(210):
+		if game.spawned == 1:
+			break
+		game._physics_process(1.0/60)
+	check(game.spawned == 1 and game.incoming.visible and not game.deck[5].disabled,"batedora abre uma escolha antes da chegada do grupo")
+	for tick in range(300):
+		if game.spawned == 4:
+			break
+		game._physics_process(1.0/60)
+	check(game.spawned == 4 and not game.incoming.visible,"três raposas entram após o aviso")
+	for tick in range(240):
+		if not game.foes.is_empty() and game.foes.back().position.x <= 3.0:
+			break
+		game._physics_process(1.0/60)
+	var positions := {}
+	for fox in game.foes:
+		positions[fox] = fox.position.x
+	game.deck[5].pressed.emit()
+	var displaced := 0
+	for fox in game.foes:
+		if fox.position.x > positions[fox]:
+			displaced += 1
+	check(displaced >= 3 and game.deck[5].disabled and game.repel_charge == game.RepelCharge.SPENT,"Repulsão gasta uma carga para afastar o grupo")
 	await simulate()
 	check(game.wave == 0 and game.spawned == 4 and not game.playing and game.integrity > 0,"a revanche encerra após uma onda")
 	check(game.journey_rematch_won,"vitória registra a etapa da revanche")
