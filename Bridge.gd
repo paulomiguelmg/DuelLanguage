@@ -334,7 +334,7 @@ func show_sheet(title: String,story: String,cta: String,action: Callable) -> voi
 func clear_stage() -> void:
 	world = 0
 	awaiting_power = false
-	arena.modulate_landscape(Color.WHITE)
+	arena.set_world(0)
 	river_step = -1
 	phrase_rematch = false
 	campaign_battle = false
@@ -431,7 +431,7 @@ func open_world(level: int) -> void:
 	world = level
 	sheet.hide()
 	var region: Array = JourneyMap.WORLDS[level]
-	arena.modulate_landscape(Color.WHITE.lerp(region[2],0.42))
+	arena.set_world(level)
 	var intro_item := WorldEnglish.exercise(level,true,0)
 	show_story(region[0]+"   /   "+region[1]+"     •     A lembrança",intro_item.story)
 	open_varied_composer(WORLD_CARDS[level])

@@ -46,7 +46,7 @@ func play_world(level: int) -> void:
 	game.sheet.world_buttons[level].pressed.emit()
 	check(not game.sheet.action.disabled,"fase liberada no mundo %d" % level)
 	game.sheet.action.pressed.emit()
-	check(game.world == level and game.lesson_panel.visible and game.varied_exercise.has("model"),"história e modelo aparecem no treino")
+	check(game.world == level and game.arena.world_light.level == level and game.lesson_panel.visible and game.varied_exercise.has("model"),"história e modelo aparecem no treino")
 	var model: String = game.varied_exercise.model
 	solve()
 	press(game.composer,"Entrar na arena")
@@ -104,7 +104,7 @@ func run() -> void:
 	check(game.boss_won and game.sheet.selected_stop == 5,"vitória no Posto recomenda o Porto")
 	game.sheet.action.pressed.emit()
 	press(game.composer,"Mapa")
-	check(game.world == 0 and game.arena.landscape.modulate == Color.WHITE and game.sheet.selected_stop == 5,"sair do treino desfaz a iluminação e mantém progresso")
+	check(game.world == 0 and game.arena.world_light.level == 0 and game.sheet.selected_stop == 5,"sair do treino desfaz a iluminação e mantém progresso")
 	for level in range(1,4):
 		await play_world(level)
 	game.free()

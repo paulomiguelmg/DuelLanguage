@@ -10,6 +10,7 @@ var effects := Node2D.new()
 var barrier := preload("res://InkBarrier.gd").new()
 var phase := 0.0
 var landscape := Sprite2D.new()
+var world_light := preload("res://WorldLight.gd").new()
 
 func ground(p: Vector3) -> Vector2:
 	return Vector2(640+p.x*55, 332+p.z*22)
@@ -23,13 +24,17 @@ func _ready() -> void:
 	river.shader = preload("res://River.gdshader")
 	landscape.material = river
 	add_child(landscape)
+	world_light.z_index = -90
+	add_child(world_light)
+	set_world(0)
 	effects.z_index = 90
 	add_child(effects)
 	effects.add_child(barrier)
 	barrier.hide()
 
-func modulate_landscape(tint: Color) -> void:
-	landscape.modulate = tint
+func set_world(level: int) -> void:
+	world_light.set_world(level)
+	landscape.material.set_shader_parameter("world",level)
 
 func set_barrier(x: float, active: bool, dissolve := false) -> void:
 	barrier.position = ground(Vector3(x,0,0))
