@@ -1,5 +1,9 @@
 # DuelLanguage — A Ponte de Tinta
 
+A [campanha dos quatro mundos](docs/mundos-e-tutorial.md) tem oito etapas. No [mapa](docs/capturas/mapa.png), escolha **Pátio do Guardião → Iniciar tutorial** para descobrir como montar frases e ativar cartas. **Testar chefe** abre a [Raposa do Eclipse](docs/capturas/chefe.png) sem alterar o progresso.
+
+Na campanha, vencer o chefe no Posto de Vigia abre A2. O Porto da Névoa, o Arquivo dos Ecos e o Portão do Santuário estreiam com uma missão cada. O avanço segue de A1 até B2.
+
 Protótipo para um jogador em Godot 4.4 ou superior, com arena ilustrada em 2D, criaturas animadas por poses e seis cartas com arte própria. A interface está em português e as ordens são dadas em inglês.
 
 ## Jogar

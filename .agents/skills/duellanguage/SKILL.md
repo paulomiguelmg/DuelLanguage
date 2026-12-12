@@ -7,6 +7,12 @@ description: Oriente mudanças no DuelLanguage, o jogo de cartas 2D em Godot que
 
 Comece pelo protótipo **A Ponte de Tinta**. Em cada mudança, preserve a ligação entre o significado da frase em inglês e o que acontece na arena. Consulte a build, o código e as capturas quando disponíveis. Use a base abaixo para orientar o trabalho quando só houver documentação.
 
+## Campanha atual
+
+Consulte o [briefing dos mundos](../../../docs/mundos-e-tutorial.md) e o [roteiro de inglês](../../../docs/trilha-de-ingles.md). A cena `Bridge.tscn` abre no mapa. O Pátio é o tutorial e o Posto de Vigia conclui A1. O botão **Testar chefe** mantém o progresso intacto. A2, B1 e B2 têm uma missão inicial cada. Os modos avulsos preservam o duelo de ordens.
+
+Apresente a situação da história antes da estrutura gramatical. Identifique quem fala, para quem e com qual intenção. Mostre um exemplo no treino e exija uma frase diferente na arena. Confira o significado de todas as combinações aceitas, as dicas ao errar e o efeito visível da carta. Rode as quatro suítes indicadas no briefing.
+
 ## Base registrada
 
 O [README do protótipo](https://github.com/paulomiguelmg/DuelLanguage/blob/ca28edafcbb5b99aaba973e3c962dd6c3e48629c/README.md) documenta uma arena ilustrada em 2D, criaturas animadas por poses e seis cartas com arte própria. A interface está em português, e as ordens são montadas em inglês selecionando cartas. O projeto usa Godot 4.4 ou superior.

@@ -1,5 +1,9 @@
 # Trilha de inglês do DuelLanguage
 
+### Campanha disponível para teste
+
+O [briefing dos mundos](mundos-e-tutorial.md) registra as situações e os poderes de cada missão. O Pátio de A1 ensina como contar uma rotina e pedir ajuda. A Margem introduz a negação e o chefe combina as três intenções. A2 trabalha um acontecimento passado, B1 uma experiência sem data definida e B2 a sequência entre dois acontecimentos passados. A tabela abaixo é a trilha de longo prazo. Cada nova estrutura deve nascer de uma necessidade de comunicação na história antes de aparecer como requisito de uma carta.
+
 ### Ponto de partida
 
 Em **Treinar → Ativar cartas com frases**, o jogador experimenta uma afirmação no presente simples para Invocação e um pedido com *can* para Repulsão. Depois da primeira vitória, a revanche de uma onda oferece outros bancos, com vocabulário de casa, lazer e pedidos. Invocação acontece ao confirmar a frase. Repulsão fica preparada e pode ser usada no momento escolhido. As versões em que a frase determina o efeito, como a Barreira de dois alvos, oferecem outro tipo de decisão e podem servir de comparação em aulas específicas.

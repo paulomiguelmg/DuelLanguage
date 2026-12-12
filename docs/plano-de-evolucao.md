@@ -1,5 +1,9 @@
 # Plano de evolução do DuelLanguage
 
+## Ciclo dos quatro mundos
+
+O [registro da entrega](mundos-e-tutorial.md) reúne o tutorial, o chefe e as primeiras missões de A2, B1 e B2. As propostas anteriores continuam abaixo para consulta. O próximo teste com jogadores deve observar se o participante consegue explicar o que comunicou, montar outra frase sem o exemplo e escolher o momento de usar a Barreira.
+
 A campanha abre no mapa e leva direto a cada fase. O Pátio ensina por situações cotidianas. A Revanche da Ponte aplica as mesmas estruturas com outras palavras. A carta escolhida define o poder e a montagem em inglês libera a carta. No duelo de ordens, o inglês descreve a ação que o Guardião ou a carta executa.
 
 ## Trabalho em paralelo
