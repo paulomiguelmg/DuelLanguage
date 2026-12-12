@@ -62,7 +62,7 @@ var deck: Array[Button] = []
 var banner: Label
 var health: Label
 var wave_label: Label
-var sheet: Panel
+var sheet: Control
 var composer: Panel
 var tempo: Button
 var lesson_panel: Panel
@@ -360,8 +360,53 @@ func show_journey_map(notice := "", selected := -1) -> void:
 	journey.build(self,notice,selected)
 
 func open_journey_practice() -> void:
-	show_can_lesson()
-	open_phrase_practice()
+	sheet.hide()
+	show_story("A1   /   PÁTIO DO GUARDIÃO       •       Tutorial","O mago apagou seu nome. O Guardião ainda pode reconhecer você por uma lembrança da escola.")
+	composer = panel(hud,166,398,948,254)
+	picture(composer,0,20,19,212,212)
+	label(composer,"1 de 2   ·   Acorde o Guardião",262,18,660,44,29,GOLD)
+	label(composer,"Toque na carta. Escolha os blocos em inglês para contar um hábito. Toque em um bloco da frase para retirá-lo.",262,66,650,95,21,PAPER).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button(composer,"Mapa",262,175,155,54,return_from_journey_practice)
+	button(composer,"Invocação",455,175,455,54,open_phrase_practice)
+
+func show_story(title: String, story: String) -> void:
+	if is_instance_valid(lesson_panel):
+		lesson_panel.hide()
+		lesson_panel.queue_free()
+	lesson_panel = panel(hud,138,24,1004,136)
+	label(lesson_panel,title,24,10,938,34,21,GOLD)
+	label(lesson_panel,story,24,49,938,74,22,PAPER).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func prepare_tutorial_request() -> void:
+	show_story("A1   /   PÁTIO DO GUARDIÃO       •       2 de 2","A fumaça do mago invadiu a sala de aula. Peça ao Guardião que abra uma saída. O vento vai afastar a raposa.")
+	var fox := arena.creature(true)
+	fox.position = Vector3(1.8,0.18,0)
+	foes.append(fox)
+	open_varied_composer(REPEL)
+
+func show_tutorial_effect(chosen: int, sentence: String) -> void:
+	close_composer()
+	lesson_panel.hide()
+	var summon := chosen == 0
+	if summon:
+		resolve_card(0)
+	else:
+		for fox in foes:
+			arena.burst(fox.position,Stage.GOLD)
+			fox.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(fox,"position:x",7.0,0.55)
+		tone(605)
+		journey_practiced = true
+	composer = panel(hud,175,413,930,239)
+	label(composer,sentence,24,14,880,43,27,MINT)
+	var result := "O Guardião reconheceu você e voltou à ponte. Agora faça um pedido de ajuda." if summon else "A corrente de ar afastou a raposa! Na Ponte, invoque o Guardião e proteja o cristal. A vitória libera Repulsão no seu baralho."
+	if not summon and not save_profile():
+		result += " Progresso salvo só nesta sessão."
+	label(composer,result,24,65,880,98,20,PAPER).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if summon:
+		button(composer,"Voltar ao mapa",24,169,245,50,return_from_journey_practice)
+		button(composer,"Praticar pergunta",570,169,332,50,prepare_tutorial_request)
+	else:
+		button(composer,"Continuar jornada",570,169,332,50,return_from_journey_practice)
 
 func start_journey_battle(varied: bool) -> void:
 	if varied:
@@ -380,7 +425,7 @@ func open_river_lesson() -> void:
 		return
 	river_step = 0
 	sheet.hide()
-	lesson_panel = panel(hud,64,66,1152,350)
+	show_story("A1   /   MARGEM DO RIO       •       Desfaça a mentira","O mago trocou as rotas no diário de Lia. Corrija as pistas falsas sobre a viagem para restaurar a Barreira.")
 	open_varied_composer(BARRIER)
 
 func advance_river_lesson() -> void:
@@ -493,7 +538,7 @@ func open_varied_composer(chosen: int) -> void:
 	close_composer()
 	if lesson_panel != null:
 		lesson_voice.stop()
-		lesson_panel.hide()
+		lesson_panel.visible = sheet is JourneyMap
 	card = chosen
 	if chosen == BARRIER and river_step >= 0:
 		varied_exercise = PhraseChallenge.river_exercise(river_step,negative_index)
@@ -541,10 +586,13 @@ func draw_varied_composer(feedback := "") -> void:
 	confirm.disabled = phrase_blocks.size() != count
 	label(composer,feedback,18,181,590,44,16,MINT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if practice:
-		label(composer,"Modelo: "+str(varied_exercise.model),18,233,790,35,18,PAPER)
+		label(composer,"Exemplo   ·   "+str(varied_exercise.model),18,233,790,35,18,PAPER)
 		if river_step >= 0:
 			var rule := "Com we, use don’t e o verbo na forma base." if river_step == 0 else "Com she, use doesn’t. O verbo continua walk."
 			label(composer,rule,18,269,790,31,17,MUTED)
+		elif sheet is JourneyMap:
+			var guide := "Para pedir ajuda, comece com Can you e acrescente a ação." if repel else "Comece com I (eu) ou We (nós). Depois, diga o que faz e quando."
+			label(composer,guide,18,269,790,31,17,MUTED)
 
 func add_varied_block(word: String) -> void:
 	phrase_blocks.append(word)
@@ -577,19 +625,15 @@ func submit_varied_phrase() -> void:
 			refresh()
 		return
 	if lesson_panel != null:
-		if chosen == REPEL and not journey_practiced:
-			journey_practiced = true
-			save_profile()
+		if sheet is JourneyMap:
+			show_tutorial_effect(chosen,sentence)
+			return
 		close_composer()
 		lesson_panel.hide()
 		composer = panel(hud,218,447,844,188)
 		label(composer,sentence,20,13,800,45,26,MINT)
 		label(composer,"Frase correta. Esta estrutura ativa a carta.",20,66,790,40,19,PAPER)
-		if sheet is JourneyMap:
-			var return_label := "Continuar jornada" if chosen == REPEL else "Voltar ao mapa"
-			button(composer,return_label,20,123,250,46,return_from_journey_practice)
-		else:
-			button(composer,"Voltar ao Pátio",20,123,250,46,close_composer)
+		button(composer,"Voltar ao Pátio",20,123,250,46,close_composer)
 		if chosen == 0:
 			button(composer,"Praticar pergunta",554,123,270,46,open_varied_composer.bind(REPEL))
 		return

@@ -247,13 +247,22 @@ func check_everyday_alternatives() -> void:
 func check_journey_practice() -> void:
 	press_named(game.sheet,"1")
 	game.sheet.action.pressed.emit()
+	press_named(game.composer,"Invocação")
+	for word in ["play soccer","We","after school"]:
+		press_named(game.composer,word)
+	press_named(game.composer,"Confirmar frase")
+	check(game.hero == null and game.varied_attempts == 1 and not game.journey_practiced,"tutorial mantém a edição e não ativa a carta com erro")
+	for index in range(3):
+		game.remove_varied_block(0)
 	for word in ["We","play soccer","after school"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
+	check(game.hero != null and not game.journey_practiced,"a afirmação invoca o Guardião sem pular o pedido")
 	press_named(game.composer,"Praticar pergunta")
 	for word in ["Can","you","open","the door"]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Preparar Repulsão")
+	check(game.foes.size() == 1 and not game.unlocked,"o tutorial empresta Repulsão sem conceder a carta")
 	press_named(game.composer,"Continuar jornada")
 	check(game.journey_practiced and game.sheet.title.text == "Ponte de Tinta","Pátio abre a Ponte sem passar pelo menu")
 
