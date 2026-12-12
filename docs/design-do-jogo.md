@@ -2,6 +2,8 @@
 
 Este documento reúne a visão geral da versão jogável e o briefing da próxima mudança. Antes de implementar uma mudança grande, registre aqui ou em um briefing vinculado o que o jogador faz hoje, o que deve mudar e como a nova versão será testada.
 
+O [briefing dos quatro mundos](mundos-e-tutorial.md) orienta a próxima versão, com tutorial narrativo, chefe de teste e missões de A1 a B2.
+
 A [revisão de mecânicas e cartas](revisao-de-mecanicas-e-cartas.md) descreve o estado da campanha após a Margem do Rio e as prioridades para a próxima versão.
 
 ## Versão de referência — A Ponte de Tinta
