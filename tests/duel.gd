@@ -261,7 +261,7 @@ func check_journey_practice() -> void:
 	press_named(game.composer,"Praticar pergunta")
 	for word in ["Can","you","open","the door"]:
 		press_named(game.composer,word)
-	press_named(game.composer,"Preparar Repulsão")
+	press_named(game.composer,"Usar Repulsão")
 	check(game.foes.size() == 1 and not game.unlocked,"o tutorial empresta Repulsão sem conceder a carta")
 	press_named(game.composer,"Continuar jornada")
 	check(game.journey_practiced and game.sheet.title.text == "Ponte de Tinta","Pátio abre a Ponte sem passar pelo menu")
@@ -379,7 +379,7 @@ func run() -> void:
 	press_named(game.sheet,"4")
 	check(game.sheet.action.disabled and game.sheet.action.text == "Conclua a Revanche","Margem bloqueada até vencer a Revanche")
 	press_named(game.sheet,"5")
-	check(game.sheet.action.disabled and game.sheet.action.text == "Fase futura","fase planejada exibe sua descrição")
+	check(game.sheet.action.disabled and game.sheet.action.text == "Conclua a Margem do Rio","chefe da campanha exige a Margem")
 	press_named(game.sheet,"2")
 	check(game.sheet.action.disabled,"Ponte bloqueada até concluir o Pátio")
 	check_everyday_alternatives()
@@ -473,6 +473,8 @@ func run() -> void:
 	check(game.stance == 1,"ordem de proteção")
 	cast_card(3)
 	check(game.stance == 3,"ordem de resistência")
+	# Give the audio thread time to release the previous lesson playback.
+	await create_timer(0.15).timeout
 	game.free()
 	game = load("res://Bridge.tscn").instantiate()
 	game.save_path = test_save

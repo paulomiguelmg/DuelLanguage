@@ -9,12 +9,12 @@ var actors: Array[Node3D] = []
 var effects := Node2D.new()
 var barrier := preload("res://InkBarrier.gd").new()
 var phase := 0.0
+var landscape := Sprite2D.new()
 
 func ground(p: Vector3) -> Vector2:
 	return Vector2(640+p.x*55, 332+p.z*22)
 
 func _ready() -> void:
-	var landscape := Sprite2D.new()
 	landscape.texture = LAND
 	landscape.centered = false
 	landscape.scale = Vector2(1280,720)/LAND.get_size()
@@ -27,6 +27,9 @@ func _ready() -> void:
 	add_child(effects)
 	effects.add_child(barrier)
 	barrier.hide()
+
+func modulate_landscape(tint: Color) -> void:
+	landscape.modulate = tint
 
 func set_barrier(x: float, active: bool, dissolve := false) -> void:
 	barrier.position = ground(Vector3(x,0,0))

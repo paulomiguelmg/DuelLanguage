@@ -50,6 +50,9 @@ func _check_variant(world: int, guided: bool, index: int) -> void:
 		assert(_model_matches(item.model.trim_suffix(item.punctuation), item.slots), "modelo fora dos blocos")
 	else:
 		assert(not item.has("model"))
+		chosen[1] = item.distractor
+		assert(not PhraseChallenge.accepts_exercise(chosen,item))
+		assert(PhraseChallenge.feedback(chosen,item,1) == item.slot_guides[1])
 
 func _model_matches(sentence: String, slots: Array, position := 0) -> bool:
 	if position == slots.size():

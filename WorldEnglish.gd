@@ -11,7 +11,7 @@ const WORLDS := {
 			"slot_guides": ["Diga quem viveu a cena.", "Use o verbo no passado.", "Diga o que viu, encontrou, ouviu ou alcançou.", "Marque o lugar ou o momento."]
 		},
 		"application": [
-			{"prompt": "A névoa baixou. Conte o que você ou seu grupo encontrou no cais.", "slots": [["I", "We"], ["found"], ["a map", "a key"], ["on the dock"]]},
+			{"prompt": "Ontem, a névoa baixou. Conte o que você ou seu grupo encontrou no cais.", "slots": [["I", "We"], ["found"], ["a map", "a key"], ["on the dock"]]},
 			{"prompt": "A barqueira ouviu um som. Diga o que você ou seu grupo ouviu ontem à noite.", "slots": [["I", "We"], ["heard"], ["a bell", "a whistle"], ["last night"]]},
 			{"prompt": "O diário está incompleto. Diga aonde você ou seu grupo chegou hoje cedo.", "slots": [["I", "We"], ["reached"], ["the port", "the island"], ["this morning"]]}
 		]
@@ -35,7 +35,7 @@ const WORLDS := {
 		"story": "No portão, dois relatos divergem e a ordem dos fatos revela qual testemunha diz a verdade.",
 		"rule": "Use had + particípio para a ação anterior à outra ação passada.",
 		"guided": {
-			"prompt": "Conte qual aviso você já tinha recebido antes de chegarmos.",
+			"prompt": "Conte qual aviso você ou seu grupo já tinha recebido antes de chegarmos.",
 			"slots": [["I","We"], ["had"], ["read the message", "heard the warning"], ["before we arrived"]],
 			"model": "I had read the message before we arrived.",
 			"slot_guides": ["Comece por quem viveu a situação.", "Use o auxiliar had.", "Use o particípio para contar o que já tinha acontecido.", "Mostre qual fato veio depois."]
@@ -60,6 +60,15 @@ static func exercise(world: int, guided: bool, index: int) -> Dictionary:
 		item = applications[posmod(index, applications.size())].duplicate(true)
 	if not item.has("slot_guides"):
 		item["slot_guides"] = data.guided.slot_guides.duplicate()
+	# A wrong form belongs in the bank, never in the accepted paths.
+	if not guided:
+		match world:
+			1:
+				item["distractor"] = {"found":"find","heard":"hear","reached":"reach"}[item.slots[1][0]]
+			2:
+				item["distractor"] = "has"
+			3:
+				item["distractor"] = "has" if item.slots[0][0] == "The mage" else "have"
 	item["story"] = data.story
 	item["rule"] = data.rule
 	item["punctuation"] = "."

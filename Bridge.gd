@@ -2,6 +2,8 @@ extends Node3D
 
 const PhraseChallenge = preload("res://PhraseChallenge.gd")
 const JourneyMap = preload("res://JourneyMap.gd")
+const EclipseBoss = preload("res://EclipseBoss.gd")
+const WorldEnglish = preload("res://WorldEnglish.gd")
 const Stage = preload("res://Arena.gd")
 
 const PAPER := Color("#f6ecd6")
@@ -41,6 +43,22 @@ var river_charge := RepelCharge.EMPTY
 var journey_river_won := false
 var journey_practiced := false
 var journey_rematch_won := false
+var boss_won := false
+var boss_round := 0
+var preview_round := 0
+var world_wins: Array[bool] = [false,false,false]
+var world_rounds: Array[int] = [0,0,0]
+var world := 0
+var awaiting_power := false
+var location_label: Label
+const WORLD_CARDS := [0,0,2,BARRIER]
+const WORLD_GRAMMAR := ["","Passado simples","Present perfect","Past perfect"]
+const WORLD_OUTCOMES := [
+	"",
+	"A barqueira encontrou o cais. Uma página molhada aponta para o Arquivo dos Ecos.",
+	"A arquivista decifrou a página. A voz da Deusa ecoa atrás do Portão do Santuário.",
+	"O relato verdadeiro rompeu o selo. A Deusa sussurra seu nome. Fim deste capítulo."
+]
 var save_path := "user://duel.cfg"
 # name, English verb, English target, local effect
 const CARDS := [
@@ -129,6 +147,12 @@ func _ready() -> void:
 		journey_practiced = save.get_value("journey","patio",false)
 		journey_rematch_won = save.get_value("journey","phrase_rematch",false)
 		journey_river_won = save.get_value("journey","river",false)
+		boss_won = save.get_value("journey","eclipse",false)
+		boss_round = maxi(0,int(save.get_value("journey","eclipse_round",0)))
+		for index in range(world_wins.size()):
+			var key: String = JourneyMap.WORLDS[index+1][0]
+			world_wins[index] = save.get_value("worlds",key,false)
+			world_rounds[index] = maxi(0,int(save.get_value("rounds",key,0)))
 		routine_index = maxi(0,int(save.get_value("journey","routine_index",0)))
 		request_index = maxi(0,int(save.get_value("journey","request_index",0)))
 		negative_index = maxi(0,int(save.get_value("journey","negative_index",0)))
@@ -156,10 +180,10 @@ func panel(parent: Control,x: int,y: int,w: int,h: int) -> Panel:
 
 func label(parent: Control,words: String,x: int,y: int,w: int,h: int,px: int,c: Color) -> Label:
 	var l := Label.new()
-	l.text = words
 	l.add_theme_font_size_override("font_size",px)
 	l.add_theme_color_override("font_color",c)
 	place(parent,l,x,y,w,h)
+	l.text = words
 	return l
 
 func button(parent: Control,words: String,x: int,y: int,w: int,h: int,action: Callable) -> Button:
@@ -191,7 +215,7 @@ func build_hud() -> void:
 	place(hud,battle_ui,0,0,1280,720)
 	battle_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top := panel(battle_ui,18,15,238,66)
-	label(top,"A PONTE DE TINTA",14,4,213,27,17,GOLD)
+	location_label = label(top,"A PONTE DE TINTA",14,4,213,27,17,GOLD)
 	health = label(top,"",14,29,215,29,19,MINT)
 	var chapter := panel(battle_ui,1028,15,233,66)
 	wave_label = label(chapter,"",15,4,203,25,17,GOLD)
@@ -238,6 +262,7 @@ func toggle_tempo() -> void:
 	tempo.text = "Frases: câmera lenta" if slow else "Frases: tempo real"
 
 func refresh() -> void:
+	location_label.text = "A PONTE DE TINTA" if world == 0 else JourneyMap.WORLDS[world][1]
 	wave_label.text = "REVANCHE · 1 ONDA" if phrase_rematch else "ONDA   %d / 3" % (wave+1)
 	if river_step == 2:
 		wave_label.text = "MARGEM · 1 ONDA"
@@ -275,8 +300,21 @@ func refresh() -> void:
 		barrier_card.get_node("Caption").text = ["Negação","Pronta · toque","Carga usada"][river_charge]
 		barrier_card.disabled = river_charge == RepelCharge.SPENT or (river_charge == RepelCharge.READY and foes.is_empty())
 
+	if world > 0 and playing:
+		wave_label.text = JourneyMap.WORLDS[world][0]+"   ·   1 ONDA"
+		for i in range(deck.size()):
+			if awaiting_power and i != WORLD_CARDS[world]:
+				deck[i].disabled = true
+			if not deck[i].disabled:
+				deck[i].get_node("Caption").text = WORLD_GRAMMAR[world]
+			elif awaiting_power:
+				deck[i].get_node("Caption").text = "Aguarde"
+		if world == 3 and river_charge != RepelCharge.EMPTY:
+			barrier_card.disabled = river_charge == RepelCharge.SPENT or foes.is_empty()
+			barrier_card.get_node("Caption").text = "Pronta · toque" if river_charge == RepelCharge.READY else "Carga usada"
+
 func uses_varied_phrases() -> bool:
-	return campaign_battle or phrase_rematch or river_step == 2
+	return world > 0 or campaign_battle or phrase_rematch or river_step == 2
 
 func show_sheet(title: String,story: String,cta: String,action: Callable) -> void:
 	sheet = panel(hud,262,153,756,278)
@@ -294,6 +332,9 @@ func show_sheet(title: String,story: String,cta: String,action: Callable) -> voi
 	button(sheet,"Mapa",590,13,141,40,show_journey_map)
 
 func clear_stage() -> void:
+	world = 0
+	awaiting_power = false
+	arena.modulate_landscape(Color.WHITE)
 	river_step = -1
 	phrase_rematch = false
 	campaign_battle = false
@@ -359,15 +400,73 @@ func show_journey_map(notice := "", selected := -1) -> void:
 	place(hud,journey,34,48,1212,624)
 	journey.build(self,notice,selected)
 
+func open_boss(preview := false) -> void:
+	if not preview and not journey_river_won:
+		return
+	clear_stage()
+	var encounter := EclipseBoss.new()
+	encounter.preview = preview
+	sheet = encounter
+	place(hud,encounter,0,0,1280,720)
+	encounter.build(self,preview_round if preview else boss_round,finish_boss.bind(preview))
+
+func finish_boss(result: int, preview: bool) -> void:
+	var notice := ""
+	if result >= 0:
+		if preview:
+			preview_round += 1
+			notice = ("Vitória" if result == 1 else "Derrota")+" no teste. O progresso da jornada foi mantido."
+		else:
+			boss_round += 1
+			if result == 1:
+				boss_won = true
+			notice = "A lembrança revela o caminho até o Porto da Névoa." if result == 1 else "O cristal se apagou. Tente o Posto de Vigia outra vez."
+			if not save_profile():
+				notice += " Progresso salvo apenas nesta sessão."
+	show_journey_map(notice,4 if not preview and result != 1 else -1)
+
+func open_world(level: int) -> void:
+	if level < 1 or level > 3 or not boss_won or (level > 1 and not world_wins[level-2]):
+		return
+	world = level
+	sheet.hide()
+	var region: Array = JourneyMap.WORLDS[level]
+	arena.modulate_landscape(Color.WHITE.lerp(region[2],0.42))
+	var intro_item := WorldEnglish.exercise(level,true,0)
+	show_story(region[0]+"   /   "+region[1]+"     •     A lembrança",intro_item.story)
+	open_varied_composer(WORLD_CARDS[level])
+
+func enter_world_battle() -> void:
+	start()
+	awaiting_power = true
+	if world != 1:
+		resolve_card(0)
+	banner.text = [
+		"",
+		"Relate outra pista na carta Invocação. O Guardião voltará para defender a travessia.",
+		"Toque em Perseguição. Outra experiência ajudará o Guardião a seguir o rastro.",
+		"Toque em Barreira de Tinta. Reconstrua a sequência para preparar a defesa."
+	][world]
+	refresh()
+
+func finish_world(won: bool) -> void:
+	if won:
+		world_wins[world-1] = true
+	var notice: String = WORLD_OUTCOMES[world] if won else "Cristal perdido. Retome a pista e tente outra vez."
+	if not save_profile():
+		notice += " Progresso salvo apenas nesta sessão."
+	show_journey_map(notice,-1 if won else 4+world)
+
 func open_journey_practice() -> void:
 	sheet.hide()
 	show_story("A1   /   PÁTIO DO GUARDIÃO       •       Tutorial","O mago apagou seu nome. O Guardião ainda pode reconhecer você por uma lembrança da escola.")
 	composer = panel(hud,166,398,948,254)
-	picture(composer,0,20,19,212,212)
+	var invitation := button(composer,"",18,17,216,216,open_phrase_practice)
+	picture(invitation,0,2,2,212,212)
 	label(composer,"1 de 2   ·   Acorde o Guardião",262,18,660,44,29,GOLD)
-	label(composer,"Toque na carta. Escolha os blocos em inglês para contar um hábito. Toque em um bloco da frase para retirá-lo.",262,66,650,95,21,PAPER).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label(composer,"Toque em Invocação e conte um hábito em inglês. Para corrigir a frase, toque no bloco que quer retirar.",262,66,650,95,21,PAPER).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button(composer,"Mapa",262,175,155,54,return_from_journey_practice)
-	button(composer,"Invocação",455,175,455,54,open_phrase_practice)
+	button(composer,"Invocação",455,175,455,54,open_phrase_practice).add_theme_stylebox_override("normal",style(Color("#21514c"),MINT))
 
 func show_story(title: String, story: String) -> void:
 	if is_instance_valid(lesson_panel):
@@ -448,6 +547,12 @@ func save_profile() -> bool:
 	save.set_value("journey","patio",journey_practiced)
 	save.set_value("journey","phrase_rematch",journey_rematch_won)
 	save.set_value("journey","river",journey_river_won)
+	save.set_value("journey","eclipse",boss_won)
+	save.set_value("journey","eclipse_round",boss_round)
+	for index in range(world_wins.size()):
+		var key: String = JourneyMap.WORLDS[index+1][0]
+		save.set_value("worlds",key,world_wins[index])
+		save.set_value("rounds",key,world_rounds[index])
 	save.set_value("journey","routine_index",routine_index)
 	save.set_value("journey","request_index",request_index)
 	save.set_value("journey","negative_index",negative_index)
@@ -540,7 +645,9 @@ func open_varied_composer(chosen: int) -> void:
 		lesson_voice.stop()
 		lesson_panel.visible = sheet is JourneyMap
 	card = chosen
-	if chosen == BARRIER and river_step >= 0:
+	if world > 0:
+		varied_exercise = WorldEnglish.exercise(world,lesson_panel != null,world_rounds[world-1])
+	elif chosen == BARRIER and river_step >= 0:
 		varied_exercise = PhraseChallenge.river_exercise(river_step,negative_index)
 	else:
 		varied_exercise = PhraseChallenge.exercise(REPEL if chosen == REPEL else 0,lesson_panel != null,request_index if chosen == REPEL else routine_index)
@@ -548,6 +655,8 @@ func open_varied_composer(chosen: int) -> void:
 	phrase_choices.clear()
 	for slot in varied_exercise.slots:
 		phrase_choices.append_array(slot)
+	if varied_exercise.has("distractor"):
+		phrase_choices.append(varied_exercise.distractor)
 	phrase_choices.shuffle()
 	draw_varied_composer()
 
@@ -556,19 +665,24 @@ func draw_varied_composer(feedback := "") -> void:
 		composer.hide()
 		composer.queue_free()
 	var practice := lesson_panel != null
-	composer = panel(hud,218,390 if practice else 8,844,316 if practice else 234)
+	var width := 1176 if world > 0 else 944
+	composer = panel(hud,640-width*0.5,390 if practice else 8,width,316 if practice else 234)
 	var repel := card == REPEL
 	var name_text := "Barreira de Tinta" if card == BARRIER else str(CARDS[card][0])
 	var heading := name_text+(" · Pedido com can" if repel else " · Conte sua rotina")
 	if varied_exercise.get("negative_agreement",false):
 		heading = "Margem do Rio · Negação"
-	label(composer,heading,18,5,630,33,22,SKY)
+	if world > 0:
+		heading = name_text+"   ·   "+WORLD_GRAMMAR[world]
+	label(composer,heading,18,5,width-160,33,22,SKY)
 	if practice and sheet is JourneyMap:
-		button(composer,"Mapa",715,6,111,39,return_from_journey_practice)
+		button(composer,"Mapa",width-129,6,111,39,return_from_journey_practice)
 	else:
-		button(composer,"Voltar",715,6,111,39,close_composer)
-	label(composer,varied_exercise.prompt,18,40,790,34,19,PAPER)
+		button(composer,"Voltar",width-129,6,111,39,close_composer)
+	label(composer,varied_exercise.prompt,18,40,width-36,34,19,PAPER)
 	var count: int = varied_exercise.slots.size()
+	var slot_width := floori(float(width-36)/count)
+	var choice_width := floori(float(width-36)/phrase_choices.size())
 	for index in range(count):
 		var picked := index < phrase_blocks.size()
 		var text := phrase_blocks[index] if picked else "_____"
@@ -576,18 +690,24 @@ func draw_varied_composer(feedback := "") -> void:
 			text += str(varied_exercise.punctuation)
 		if picked:
 			text += "  ×"
-		var block := button(composer,text,18+index*202,78,192,44,remove_varied_block.bind(index))
+		var block := button(composer,text,18+index*slot_width,78,slot_width-8,44,remove_varied_block.bind(index))
 		block.disabled = not picked
 	for index in range(phrase_choices.size()):
 		var word := phrase_choices[index]
-		var option := button(composer,word,18+index*162,130,153,47,add_varied_block.bind(word))
+		var option := button(composer,word,18+index*choice_width,130,choice_width-8,47,add_varied_block.bind(word))
+		option.add_theme_font_size_override("font_size",15 if word.length() > 16 else 17)
 		option.disabled = word in phrase_blocks or phrase_blocks.size() == count
-	var confirm := button(composer,"Preparar Repulsão" if repel and (practice or phrase_rematch) else "Confirmar frase",623,183,202,43,submit_varied_phrase)
+	var submit_text := "Preparar Repulsão" if repel and (practice or phrase_rematch) else "Confirmar frase"
+	if practice and sheet is JourneyMap and repel:
+		submit_text = "Usar Repulsão"
+	var confirm := button(composer,submit_text,width-221,183,202,43,submit_varied_phrase)
 	confirm.disabled = phrase_blocks.size() != count
-	label(composer,feedback,18,181,590,44,16,MINT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label(composer,feedback,18,181,width-254,44,16,MINT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if practice:
 		label(composer,"Exemplo   ·   "+str(varied_exercise.model),18,233,790,35,18,PAPER)
-		if river_step >= 0:
+		if world > 0:
+			label(composer,varied_exercise.rule,18,269,width-36,31,18,MUTED)
+		elif river_step >= 0:
 			var rule := "Com we, use don’t e o verbo na forma base." if river_step == 0 else "Com she, use doesn’t. O verbo continua walk."
 			label(composer,rule,18,269,790,31,17,MUTED)
 		elif sheet is JourneyMap:
@@ -609,6 +729,29 @@ func submit_varied_phrase() -> void:
 		return
 	var chosen := card
 	var sentence := " ".join(phrase_blocks)+str(varied_exercise.punctuation)
+	if world > 0:
+		if lesson_panel != null:
+			close_composer()
+			composer = panel(hud,166,407,948,248)
+			label(composer,sentence,24,20,900,44,25,MINT)
+			label(composer,"A primeira lembrança voltou. Agora use outra pista sem o exemplo. As raposas só vão avançar quando você acertar.",24,76,896,83,21,PAPER).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button(composer,"Mapa",24,174,186,52,return_from_journey_practice)
+			button(composer,"Entrar na arena",610,174,310,52,enter_world_battle)
+			return
+		close_composer()
+		world_rounds[world-1] += 1
+		awaiting_power = false
+		if chosen == BARRIER and world == 3:
+			river_charge = RepelCharge.READY
+			banner.text = "Sequência recuperada. Toque na Barreira quando o grupo se aproximar do centro."
+		elif chosen == BARRIER:
+			raise_barrier()
+			banner.text = "Barreira de Tinta ativa."
+		else:
+			resolve_card(chosen)
+			banner.text = sentence+"  •  "+str(CARDS[chosen][3])
+		refresh()
+		return
 	if chosen == BARRIER and river_step >= 0:
 		close_composer()
 		if river_step < 2:
@@ -706,7 +849,7 @@ func close_composer() -> void:
 func select_card(i: int) -> void:
 	if not playing or lesson_panel != null:
 		return
-	if i == BARRIER and river_step == 2:
+	if i == BARRIER and (river_step == 2 or world == 3):
 		if deck[BARRIER].disabled:
 			return
 		if river_charge == RepelCharge.READY:
@@ -830,7 +973,7 @@ func raise_barrier() -> void:
 	barrier_time = BARRIER_DURATION
 	barrier_cooldown = BARRIER_RECHARGE
 	arena.set_barrier(BARRIER_X,true)
-	banner.text = "Barreira de Tinta ativa." if river_step == 2 else "The guardian can block the foxes.   •   Barreira de Tinta ativa."
+	banner.text = "Barreira de Tinta ativa." if river_step == 2 or world > 0 else "The guardian can block the foxes.   •   Barreira de Tinta ativa."
 	tone(660)
 	refresh()
 
@@ -923,10 +1066,10 @@ func spawn_fox() -> void:
 	var f := arena.creature(true)
 	var lane := 0.0 if wave==bridge_wave else (1.65 if spawned%2==0 else -1.65)
 	f.position = Vector3(3.5 if wave == 1 and spawned == 0 else 8.5,0.18,lane)
-	if phrase_rematch or river_step == 2:
+	if phrase_rematch or river_step == 2 or world > 0:
 		f.position = Vector3(3.5,0.18,0.0) if spawned == 0 else Vector3(8.2,0.18,(spawned-2)*1.65)
 		if spawned > 0:
-			f.set_meta("approach_speed",REMATCH_GROUP_SPEED)
+			f.set_meta("approach_speed",REMATCH_GROUP_SPEED if world == 0 else 2.0+world*0.4)
 	f.set_meta("hp",2)
 	foes.append(f)
 	spawned += 1
@@ -970,7 +1113,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not playing or not is_instance_valid(hero):
 		return
-	if river_step == 2 and river_charge == RepelCharge.EMPTY:
+	if awaiting_power or (river_step == 2 and river_charge == RepelCharge.EMPTY):
 		return
 	var dt := delta*(0.18 if card>=0 and slow else 1.0)
 	anim += dt
@@ -984,7 +1127,7 @@ func _physics_process(delta: float) -> void:
 			reset_barrier(true)
 			banner.text = "A Barreira de Tinta se desfez."
 	spawn_time -= dt
-	var short_wave := phrase_rematch or river_step == 2
+	var short_wave := phrase_rematch or river_step == 2 or world > 0
 	var wave_limit: int = REMATCH_LIMIT if short_wave else LIMITS[wave]
 	if spawned<wave_limit and spawn_time<=0:
 		spawn_fox()
@@ -995,7 +1138,7 @@ func _physics_process(delta: float) -> void:
 			if spawned == 1:
 				banner.text = "Uma batedora na ponte. Três raposas vão sair juntas do portal."
 			elif spawned == REMATCH_LIMIT:
-				banner.text = "Erga a Barreira antes que o grupo cruze o meio da ponte." if river_step == 2 else "O grupo está na ponte. Repulsão ganha espaço quando ele se aproxima."
+				banner.text = "Erga a Barreira antes que o grupo cruze o meio da ponte." if river_step == 2 or world == 3 else "O grupo está na ponte. Repulsão ganha espaço quando ele se aproxima."
 		elif wave == 1:
 			incoming.visible = spawned == 1
 			spawn_time = 4.5 if spawned == 1 else 0.55
@@ -1104,6 +1247,9 @@ func finish(won: bool) -> void:
 	reset_barrier()
 	close_composer()
 	refresh()
+	if world > 0:
+		finish_world(won)
+		return
 	if river_step == 2:
 		if won:
 			journey_river_won = true
