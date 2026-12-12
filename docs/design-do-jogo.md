@@ -2,6 +2,8 @@
 
 Este documento reúne a visão geral da versão jogável e o briefing da próxima mudança. Antes de implementar uma mudança grande, registre aqui ou em um briefing vinculado o que o jogador faz hoje, o que deve mudar e como a nova versão será testada.
 
+A [revisão de mecânicas e cartas](revisao-de-mecanicas-e-cartas.md) descreve o estado da campanha após a Margem do Rio e as prioridades para a próxima versão.
+
 ## Versão de referência — A Ponte de Tinta
 
 Na [versão original da Ponte de Tinta](https://github.com/paulomiguelmg/DuelLanguage/commit/9fd13b4ea8d597df66817ede9bf634cac61bd5ab), aberta por `Bridge.tscn`, o duelo é para um jogador, em uma arena ilustrada em 2D, com seis cartas e criaturas animadas por poses. A interface está em português e as ordens são montadas em inglês.
