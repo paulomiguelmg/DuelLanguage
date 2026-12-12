@@ -15,14 +15,18 @@ const PRACTICE := {
 	}
 }
 
-const REMATCH := {
+const BATTLE := {
 	0: [
 		{"prompt": "Conte a um colega o que você ou seu grupo costuma fazer em casa.",
 		"slots": [["I", "We"], ["cook dinner", "read books"], ["at home"]]},
 		{"prompt": "Um amigo quer saber o que você ou seu grupo faz aos sábados.",
 		"slots": [["I", "We"], ["go for a walk", "play basketball"], ["on Saturdays"]]},
 		{"prompt": "Conte o que você ou seu grupo costuma fazer antes do jantar.",
-		"slots": [["I", "We"], ["feed the dog", "set the table"], ["before dinner"]]}
+		"slots": [["I", "We"], ["feed the dog", "set the table"], ["before dinner"]]},
+		{"prompt": "Conte como você ou seu grupo costuma passar as manhãs de domingo.",
+		"slots": [["I", "We"], ["make pancakes", "listen to music"], ["on Sunday mornings"]]},
+		{"prompt": "Conte o que você ou seu grupo faz para relaxar à noite.",
+		"slots": [["I", "We"], ["watch TV", "draw pictures"], ["in the evening"]]}
 	],
 	5: [
 		{"prompt": "Você está com as mãos ocupadas. Peça ajuda com sua bolsa.",
@@ -30,7 +34,11 @@ const REMATCH := {
 		{"prompt": "Vocês estão arrumando a sala. Peça ajuda com as cadeiras.",
 		"slots": [["Can"], ["you"], ["move", "stack"], ["the chairs"]]},
 		{"prompt": "Você tem sede. Peça a alguém que passe a água ou o suco.",
-		"slots": [["Can"], ["you"], ["pass"], ["the water", "the juice"]]}
+		"slots": [["Can"], ["you"], ["pass"], ["the water", "the juice"]]},
+		{"prompt": "Você precisa anotar um endereço. Peça uma caneta ou um lápis emprestado.",
+		"slots": [["Can"], ["you"], ["lend me"], ["a pen", "a pencil"]]},
+		{"prompt": "Você está se perdendo no caminho. Peça que mostrem o mapa ou o endereço.",
+		"slots": [["Can"], ["you"], ["show me"], ["the map", "the address"]]}
 	]
 }
 
@@ -52,7 +60,7 @@ static func exercise(card: int, practice: bool, round_index: int) -> Dictionary:
 	var item: Dictionary = PRACTICE[card].duplicate()
 	item["slot_guides"] = SLOT_GUIDES[card]
 	if not practice:
-		var variants: Array = REMATCH[card]
+		var variants: Array = BATTLE[card]
 		item.merge(variants[round_index % variants.size()], true)
 		item.erase("model")
 	return item
@@ -94,11 +102,20 @@ const RIVER := [
 	{
 		"prompt": "Vocês e Lia vão a pé ao parque. Diga quem não pega ônibus aos sábados.",
 		"slots": [["We", "Lia"], ["don't", "doesn't"], ["take the bus"], ["on Saturdays"]]
+	},
+	{
+		"prompt": "Vocês e Leo compram pães à tarde. Diga quem não compra pão de manhã.",
+		"slots": [["We", "Leo"], ["don't", "doesn't"], ["buy bread"], ["in the morning"]]
+	},
+	{
+		"prompt": "Vocês e Ana não comem carne aos domingos. Conte sobre esse hábito.",
+		"slots": [["We", "Ana"], ["don't", "doesn't"], ["eat meat"], ["on Sundays"]]
 	}
 ]
 
-static func river_exercise(step: int) -> Dictionary:
-	var item: Dictionary = RIVER[step].duplicate()
+static func river_exercise(step: int, round_index := 0) -> Dictionary:
+	var index := step if step < 2 else 2 + round_index % (RIVER.size()-2)
+	var item: Dictionary = RIVER[index].duplicate()
 	item["punctuation"] = "."
 	item["slot_guides"] = ["Comece pela pessoa ou pelo grupo.","Use o auxiliar de negação.","Coloque a ação depois do auxiliar.","Termine com o lugar ou o momento."]
 	item["negative_agreement"] = true

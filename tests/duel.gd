@@ -14,6 +14,11 @@ func check(ok: bool, message: String) -> void:
 func cast_card(i: int) -> void:
 	game.deck[i].pressed.emit()
 	check(game.card == i,"abre carta %d" % i)
+	if game.uses_varied_phrases():
+		for slot in game.varied_exercise.slots:
+			press_named(game.composer,slot[0])
+		press_named(game.composer,"Confirmar frase")
+		return
 	game.choose(str(game.CARDS[i][1]))
 	game.choose(str(game.CARDS[i][2]))
 
@@ -256,7 +261,11 @@ func check_varied_phrases() -> void:
 	check(game.journey_practiced and game.sheet.title.text == "Revanche da Ponte","vitória na Ponte volta direto à revanche no mapa")
 	game.sheet.action.pressed.emit()
 	game.deck[0].pressed.emit()
-	for word in ["read books","We","at home"]:
+	var first_prompt: String = game.varied_exercise.prompt
+	var correct: Array[String] = []
+	for slot in game.varied_exercise.slots:
+		correct.append(slot[0])
+	for word in [correct[1],correct[0],correct[2]]:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
 	check(game.hero == null and game.phrase_blocks.size() == 3,"ordem errada permite corrigir antes de invocar")
@@ -266,10 +275,10 @@ func check_varied_phrases() -> void:
 		if child is Label and child.text.begins_with("Revise o bloco 1."):
 			feedback_found = true
 	check(feedback_found and game.phrase_blocks.size() == 3,"a segunda pista localiza o primeiro bloco fora de ordem")
-	press_named(game.composer,"read books  ×")
-	press_named(game.composer,"We  ×")
-	press_named(game.composer,"at home  ×")
-	for word in ["We","read books","at home"]:
+	check(game.varied_exercise.prompt == first_prompt,"erro mantém a situação")
+	for word in [correct[1],correct[0],correct[2]]:
+		press_named(game.composer,word+"  ×")
+	for word in correct:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
 	check(is_instance_valid(game.hero),"frase cotidiana invoca o Guardião")
@@ -309,7 +318,7 @@ func check_varied_phrases() -> void:
 	game.sheet.select_stop(2)
 	game.sheet.action.pressed.emit()
 	game.deck[0].pressed.emit()
-	check(game.phrase_choices.has("on Saturdays"),"a revanche seguinte troca o vocabulário")
+	check(game.varied_exercise.prompt != first_prompt,"a revanche seguinte troca o vocabulário")
 	game.finish(false)
 	check(game.sheet.title.text.begins_with("Revanche da Ponte"),"derrota volta à fase que pode ser repetida")
 
@@ -338,6 +347,7 @@ func check_river_phase() -> void:
 		press_named(game.composer,word)
 	press_named(game.composer,"Confirmar frase")
 	check(game.river_charge == game.RepelCharge.READY and not game.arena.barrier.active,"frase prepara a Barreira para disparo manual")
+	check(game.PhraseChallenge.river_exercise(2,game.negative_index).slots[2] == ["buy bread"],"a próxima ficha da Margem preserva a negação e muda a ação")
 	cast_card(2)
 	for tick in range(500):
 		if game.spawned == 4 and game.foes.back().position.x < 2.4:
@@ -406,7 +416,16 @@ func run() -> void:
 	game.sheet.action.pressed.emit()
 	game.bridge_wave = 1
 	cast_card(0)
+	game.deck[2].pressed.emit()
+	var chase_prompt: String = game.varied_exercise.prompt
+	game.close_composer()
+	game.deck[2].pressed.emit()
+	check(game.varied_exercise.prompt == chase_prompt,"reabrir a mesma montagem mantém a situação")
+	game.close_composer()
 	cast_card(2)
+	game.deck[2].pressed.emit()
+	check(game.varied_exercise.prompt != chase_prompt,"usar a mesma carta pede uma situação diferente")
+	game.close_composer()
 	await simulate()
 	check(not game.playing and game.integrity > 0 and game.wave == 2,"perseguição vence as três ondas")
 	check(game.unlocked,"vitória concede Repulsão")
@@ -450,6 +469,7 @@ func run() -> void:
 	game.save_path = test_save
 	root.add_child(game)
 	check(game.unlocked,"coleção restaurada do perfil")
+	check(game.routine_index == 5 and game.request_index == 1 and game.negative_index == 1,"os bancos continuam da próxima situação ao reabrir")
 	check(game.journey_practiced and game.journey_rematch_won and game.journey_river_won and game.sheet.title.text == "Posto de Vigia","progresso permanece ao reabrir o jogo")
 	game.start()
 	cast_card(0)

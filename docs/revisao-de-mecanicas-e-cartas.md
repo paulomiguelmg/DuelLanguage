@@ -47,3 +47,9 @@ A faixa de inglês deve usar rótulo e cor. Deixe **Afirmação**, **Pedido com 
 - No próximo teste com iniciantes em celular, observe três resultados. Primeiro, o jogador monta uma frase nova e consegue explicar o que disse. Segundo, percebe que a carta está pronta e escolhe quando usar. Terceiro, a decisão tem uma consequência que consegue descrever. Registre montagem, ajuda, tempo de reação e integridade separadamente. Repita com o mesmo tipo de frase e outro contexto em uma sessão posterior para observar retenção.
 
 [Regras e histórico do protótipo](design-do-jogo.md) · [Trilha de inglês](trilha-de-ingles.md) · [Roteiro da Margem](atividades-margem-do-rio.md)
+
+## Montagem como regra da campanha
+
+A carta escolhida define o poder. A fase define a estrutura e o próximo contexto de inglês. A campanha usa afirmações de rotina para os poderes básicos, pedidos com *can* para Repulsão e negações para a carga de Barreira na Margem. Uma resposta correta faz avançar o banco daquela estrutura. Fechar a montagem ou errar conserva o exercício e a carta. Os bancos avançam entre fases, com o índice salvo ao encerrar o combate. Na Revanche e na Margem, a montagem que prepara uma carga deixa a ativação para outro toque.
+
+Na próxima avaliação, observe se o jogador aplica a mesma estrutura com palavras diferentes e se entende o efeito da carta. Compare as tentativas inéditas com as revisões, pois o banco atual tem tamanho finito.

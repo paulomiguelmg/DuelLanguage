@@ -24,7 +24,9 @@ const REPEL_WORDS := ["The guardian", "can", "push the foxes back."]
 enum RepelCharge { EMPTY, READY, SPENT }
 
 var phrase_rematch := false
-var phrase_round := -1
+var routine_index := 0
+var request_index := 0
+var negative_index := 0
 var repel_charge := RepelCharge.EMPTY
 var varied_exercise: Dictionary = {}
 var varied_attempts := 0
@@ -127,6 +129,9 @@ func _ready() -> void:
 		journey_practiced = save.get_value("journey","patio",false)
 		journey_rematch_won = save.get_value("journey","phrase_rematch",false)
 		journey_river_won = save.get_value("journey","river",false)
+		routine_index = maxi(0,int(save.get_value("journey","routine_index",0)))
+		request_index = maxi(0,int(save.get_value("journey","request_index",0)))
+		negative_index = maxi(0,int(save.get_value("journey","negative_index",0)))
 	build_hud()
 	show_journey_map()
 
@@ -258,15 +263,20 @@ func refresh() -> void:
 		deck[i].get_node("Caption").text = extra
 		deck[i].disabled = not playing or lesson_panel != null or locked or cooldowns[i]>0 or (i==0 and hero!=null) or (i!=0 and hero==null)
 		deck[i].get_node("Illustration").modulate = Color("#72717d") if locked else Color.WHITE
+	if uses_varied_phrases():
+		for i in range(deck.size()):
+			if not deck[i].disabled:
+				deck[i].get_node("Caption").text = "Pedido com can" if i == REPEL else "Afirmação"
 	if phrase_rematch:
-		deck[0].get_node("Caption").text = "Afirmação"
 		deck[REPEL].get_node("Caption").text = ["Pedido com can","Pronta · toque","Carga usada"][repel_charge]
 		if repel_charge == RepelCharge.SPENT or (repel_charge == RepelCharge.READY and foes.is_empty()):
 			deck[REPEL].disabled = true
-
 	if river_step == 2:
 		barrier_card.get_node("Caption").text = ["Negação","Pronta · toque","Carga usada"][river_charge]
 		barrier_card.disabled = river_charge == RepelCharge.SPENT or (river_charge == RepelCharge.READY and foes.is_empty())
+
+func uses_varied_phrases() -> bool:
+	return campaign_battle or phrase_rematch or river_step == 2
 
 func show_sheet(title: String,story: String,cta: String,action: Callable) -> void:
 	sheet = panel(hud,262,153,756,278)
@@ -359,6 +369,7 @@ func start_journey_battle(varied: bool) -> void:
 	else:
 		start()
 	campaign_battle = playing
+	refresh()
 
 func return_from_journey_practice() -> void:
 	close_composer()
@@ -392,12 +403,14 @@ func save_profile() -> bool:
 	save.set_value("journey","patio",journey_practiced)
 	save.set_value("journey","phrase_rematch",journey_rematch_won)
 	save.set_value("journey","river",journey_river_won)
+	save.set_value("journey","routine_index",routine_index)
+	save.set_value("journey","request_index",request_index)
+	save.set_value("journey","negative_index",negative_index)
 	return save.save(save_path) == OK
 
 func start_phrase_rematch() -> void:
 	if not unlocked:
 		return
-	phrase_round += 1
 	start(true)
 
 func start(varied := false) -> void:
@@ -482,7 +495,10 @@ func open_varied_composer(chosen: int) -> void:
 		lesson_voice.stop()
 		lesson_panel.hide()
 	card = chosen
-	varied_exercise = PhraseChallenge.river_exercise(river_step) if river_step >= 0 else PhraseChallenge.exercise(chosen, lesson_panel != null, phrase_round)
+	if chosen == BARRIER and river_step >= 0:
+		varied_exercise = PhraseChallenge.river_exercise(river_step,negative_index)
+	else:
+		varied_exercise = PhraseChallenge.exercise(REPEL if chosen == REPEL else 0,lesson_panel != null,request_index if chosen == REPEL else routine_index)
 	varied_attempts = 0
 	phrase_choices.clear()
 	for slot in varied_exercise.slots:
@@ -497,8 +513,9 @@ func draw_varied_composer(feedback := "") -> void:
 	var practice := lesson_panel != null
 	composer = panel(hud,218,390 if practice else 8,844,316 if practice else 234)
 	var repel := card == REPEL
-	var heading := "Repulsão · Pedido com can" if repel else "Invocação · Conte sua rotina"
-	if river_step >= 0:
+	var name_text := "Barreira de Tinta" if card == BARRIER else str(CARDS[card][0])
+	var heading := name_text+(" · Pedido com can" if repel else " · Conte sua rotina")
+	if varied_exercise.get("negative_agreement",false):
 		heading = "Margem do Rio · Negação"
 	label(composer,heading,18,5,630,33,22,SKY)
 	if practice and sheet is JourneyMap:
@@ -520,7 +537,7 @@ func draw_varied_composer(feedback := "") -> void:
 		var word := phrase_choices[index]
 		var option := button(composer,word,18+index*162,130,153,47,add_varied_block.bind(word))
 		option.disabled = word in phrase_blocks or phrase_blocks.size() == count
-	var confirm := button(composer,"Preparar Repulsão" if repel else "Confirmar frase",623,183,202,43,submit_varied_phrase)
+	var confirm := button(composer,"Preparar Repulsão" if repel and (practice or phrase_rematch) else "Confirmar frase",623,183,202,43,submit_varied_phrase)
 	confirm.disabled = phrase_blocks.size() != count
 	label(composer,feedback,18,181,590,44,16,MINT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if practice:
@@ -544,7 +561,7 @@ func submit_varied_phrase() -> void:
 		return
 	var chosen := card
 	var sentence := " ".join(phrase_blocks)+str(varied_exercise.punctuation)
-	if river_step >= 0:
+	if chosen == BARRIER and river_step >= 0:
 		close_composer()
 		if river_step < 2:
 			lesson_panel.hide()
@@ -554,6 +571,7 @@ func submit_varied_phrase() -> void:
 			button(composer,"Voltar ao mapa",20,123,250,46,return_from_journey_practice)
 			button(composer,"Próxima ficha" if river_step == 0 else "Entrar na arena",554,123,270,46,advance_river_lesson)
 		else:
+			negative_index += 1
 			river_charge = RepelCharge.READY
 			banner.text = "Barreira pronta. Toque na carta quando as raposas chegarem."
 			refresh()
@@ -577,12 +595,22 @@ func submit_varied_phrase() -> void:
 		return
 	close_composer()
 	if chosen == REPEL:
+		request_index += 1
+	else:
+		routine_index += 1
+	if chosen == REPEL and phrase_rematch:
 		repel_charge = RepelCharge.READY
 		banner.text = sentence+"  •  Toque em Repulsão quando quiser usá-la."
 		refresh()
+	elif chosen == BARRIER:
+		raise_barrier()
+		banner.text = sentence+"  •  Barreira de Tinta ativa."
 	else:
-		resolve_card(0)
-		banner.text = sentence+"  •  Guardião invocado. Prepare Repulsão."
+		resolve_card(chosen)
+		var effect := str(CARDS[chosen][3])
+		if chosen == 0 and phrase_rematch:
+			effect = "Guardião invocado. Prepare Repulsão."
+		banner.text = sentence+"  •  "+effect
 
 func open_target_trial() -> void:
 	lesson_voice.stop()
@@ -644,20 +672,20 @@ func select_card(i: int) -> void:
 		elif card != BARRIER:
 			open_varied_composer(BARRIER)
 		return
-	if i == BARRIER:
+	if i == BARRIER and not uses_varied_phrases():
 		if can_cast_barrier() and card != BARRIER:
 			open_barrier_composer()
 		return
 	if deck[i].disabled:
 		return
-	if phrase_rematch and i in [0, REPEL]:
-		if i == REPEL and repel_charge == RepelCharge.READY:
+	if uses_varied_phrases():
+		if i == REPEL and phrase_rematch and repel_charge == RepelCharge.READY:
 			close_composer()
 			repel_charge = RepelCharge.SPENT
 			resolve_card(REPEL)
 			var displaced := foes.size()
 			banner.text = "Repulsão afastou %d raposa%s." % [displaced,"" if displaced == 1 else "s"]
-		else:
+		elif card != i:
 			open_varied_composer(i)
 		return
 	if i == REPEL:
@@ -923,7 +951,7 @@ func _physics_process(delta: float) -> void:
 			if spawned == 1:
 				banner.text = "Uma batedora na ponte. Três raposas vão sair juntas do portal."
 			elif spawned == REMATCH_LIMIT:
-				banner.text = "O grupo está na ponte. Repulsão ganha espaço quando ele se aproxima."
+				banner.text = "Erga a Barreira antes que o grupo cruze o meio da ponte." if river_step == 2 else "O grupo está na ponte. Repulsão ganha espaço quando ele se aproxima."
 		elif wave == 1:
 			incoming.visible = spawned == 1
 			spawn_time = 4.5 if spawned == 1 else 0.55
@@ -1036,14 +1064,14 @@ func finish(won: bool) -> void:
 		if won:
 			journey_river_won = true
 		var notice := "Margem do Rio concluída." if won else "Cristal perdido. Tente a Margem do Rio novamente."
-		if won and not save_profile():
+		if not save_profile():
 			notice += " Progresso salvo apenas nesta sessão."
 		show_journey_map(notice,-1 if won else 3)
 		return
 	if phrase_rematch:
 		if won:
 			journey_rematch_won = true
-			save_profile()
+		save_profile()
 		var result := "O cristal resistiu à onda." if won else "As raposas chegaram ao cristal."
 		if campaign_battle:
 			show_journey_map("Revanche concluída." if won else "Cristal perdido. Tente a revanche novamente.",-1 if won else 2)
@@ -1067,6 +1095,7 @@ func finish(won: bool) -> void:
 		button(sheet,"Revanche de frases · 1 onda",238,266,493,52,start_phrase_rematch)
 	else:
 		if campaign_battle:
+			save_profile()
 			show_journey_map("Cristal perdido. Tente a Ponte de Tinta novamente.",1)
 			return
 		show_sheet("O cristal se apagou","As raposas atravessaram a defesa. Use Chase para persegui-las ou Guard para defender o cristal.","Tentar novamente",start)
