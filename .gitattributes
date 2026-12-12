@@ -1,0 +1,2 @@
+Atualizar.bat text eol=crlf
+Atualizar.sh text eol=lf

@@ -6,6 +6,12 @@ Na campanha, vencer o chefe no Posto de Vigia abre A2. O Porto da Névoa, o Arqu
 
 Protótipo para um jogador em Godot 4.4 ou superior, com arena ilustrada em 2D, criaturas animadas por poses e seis cartas com arte própria. A interface está em português e as ordens são dadas em inglês.
 
+## Atualizar a cópia local
+
+Com o Git instalado, clone o projeto uma vez com `git clone -b dev https://github.com/paulomiguelmg/DuelLanguage.git`. Se você já clonou o repositório e ainda não vê os scripts, execute `git switch dev` e depois `git pull --ff-only origin dev` na pasta do projeto.
+
+Salve o trabalho no Godot. No Windows, dê dois cliques em **Atualizar.bat** ao lado de `project.godot`. No Linux ou macOS, execute `./Atualizar.sh` no terminal. O script muda para a `dev`, baixa a atualização e mostra o último commit. Ele para se detectar mudanças em arquivos rastreados ou se o avanço exigir mesclar históricos. Cópias extraídas de um ZIP não têm o histórico do Git.
+
 ## Jogar
 
 Baixe este projeto, extraia o ZIP, importe `project.godot` no Godot e pressione **F6** com Bridge.tscn aberta ou **F5** para iniciar o projeto.
